@@ -699,7 +699,139 @@
   .tbs-rank-row-1 { animation: none !important; }
 }
 
-</style>  <!-- TBS_BUILD: 2026-12-21 16:12:48 -->
+ 
+@media (max-width: 767px) {
+  aside {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    z-index: 40 !important;
+    background: rgba(6, 50, 31, 0.96) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(123, 184, 49, 0.28) !important;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.22) !important;
+    padding: 0 !important;
+    flex-direction: row !important;
+  }
+
+  aside.hidden {
+    display: none !important;
+  }
+
+  aside > div:first-child {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+   
+  aside > div:first-child > div:first-child,
+  aside > div:last-child {
+    display: none !important;
+  }
+
+   
+  aside nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 2px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  aside nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  aside nav > button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    flex: 1 0 68px !important;
+    min-width: 68px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;  
+    padding: 4px 4px !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    overflow: visible !important;
+    scroll-snap-align: center;
+    transition: color 0.18s ease, transform 0.15s ease;
+  }
+
+   
+  aside nav > button.hidden {
+    display: none !important;
+  }
+
+  aside nav > button:hover {
+    background: transparent !important;
+  }
+
+  aside nav > button:active {
+    transform: scale(0.95);
+  }
+
+   
+  aside nav > button i {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    font-size: 15px !important;
+    background: transparent !important;
+    color: inherit !important;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+   
+  aside nav > button.active-nav {
+    background: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+  }
+
+  aside nav > button.active-nav i {
+    background: #7BB831 !important;
+    color: #06321F !important;
+    box-shadow: 0 2px 8px rgba(123, 184, 49, 0.35) !important;
+  }
+
+   
+  main {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+</style>  <!-- TBS_BUILD: 2026-12-22 07:16:08 -->
 </head>
 <body>
   <div id="toastContainer"></div>
@@ -719,28 +851,44 @@
 
         <nav class="p-3 space-y-1.5">
           <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition active-nav">
-            <i class="fa-solid fa-id-card w-4"></i> Hồ sơ cá nhân
+            <i class="fa-solid fa-id-card w-4"></i>
+            <span class="hidden md:inline">Hồ sơ cá nhân</span>
+            <span class="md:hidden">Hồ sơ</span>
           </button>
           <button onclick="switchTab('library')" id="nav-library" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition">
-            <i class="fa-solid fa-grip w-4"></i> Thư viện Cải tiến
+            <i class="fa-solid fa-grip w-4"></i>
+            <span class="hidden md:inline">Thư viện Cải tiến</span>
+            <span class="md:hidden">Thư viện</span>
           </button>
           <button onclick="switchTab('register')" id="nav-register" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition">
-            <i class="fa-solid fa-circle-plus w-4"></i> Đăng ký Cải tiến
+            <i class="fa-solid fa-circle-plus w-4"></i>
+            <span class="hidden md:inline">Đăng ký Cải tiến</span>
+            <span class="md:hidden">Đăng ký</span>
           </button>
           <button onclick="switchTab('ranking')" id="nav-ranking" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition">
-            <i class="fa-solid fa-trophy w-4"></i> Bảng Xếp Hạng
+            <i class="fa-solid fa-trophy w-4"></i>
+            <span class="hidden md:inline">Bảng Xếp Hạng</span>
+            <span class="md:hidden">Xếp hạng</span>
           </button>
           <button onclick="switchTab('scoring')" id="nav-scoring" class="hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition">
-            <i class="fa-solid fa-gavel w-4"></i> Chấm điểm cải tiến
+            <i class="fa-solid fa-gavel w-4"></i>
+            <span class="hidden md:inline">Chấm điểm cải tiến</span>
+            <span class="md:hidden">Chấm điểm</span>
           </button>
           <button onclick="switchTab('dashboard')" id="nav-dashboard" class="hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition">
-            <i class="fa-solid fa-chart-pie w-4"></i> Dashboard Admin
+            <i class="fa-solid fa-chart-pie w-4"></i>
+            <span class="hidden md:inline">Dashboard Admin</span>
+            <span class="md:hidden">Dashboard</span>
           </button>
           <button onclick="switchTab('orgadmin')" id="nav-orgadmin" class="hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition">
-            <i class="fa-solid fa-sitemap w-4"></i> Cơ cấu Tổ chức
+            <i class="fa-solid fa-sitemap w-4"></i>
+            <span class="hidden md:inline">Cơ cấu Tổ chức</span>
+            <span class="md:hidden">Cơ cấu</span>
           </button>
           <button type="button" id="nav-feedback" onclick="window.FeedbackApp ? FeedbackApp.open('admin') : showToast('Chưa nạp JS_Feedback.html', 'error')" class="hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm hover:bg-tbs-primary transition text-left">
-            <i class="fa-solid fa-inbox w-4"></i> Quản trị góp ý
+            <i class="fa-solid fa-inbox w-4"></i>
+            <span class="hidden md:inline">Quản trị góp ý</span>
+            <span class="md:hidden">Góp ý</span>
           </button>
         </nav>
 
@@ -6747,6 +6895,21 @@
       } else {
         syncFeedbackNav();
       }
+    })();
+  </script>
+  <script>
+    (function () {
+      var nav = document.querySelector('aside nav');
+      if (!nav) return;
+      nav.addEventListener('click', function (e) {
+        if (window.innerWidth >= 768) return;
+        var btn = e.target.closest('button');
+        if (btn && btn.scrollIntoView) {
+          setTimeout(function () {
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }, 60);
+        }
+      });
     })();
   </script>
 </body>
