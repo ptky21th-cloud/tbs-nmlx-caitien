@@ -831,7 +831,7 @@
   }
 }
 
-</style>  <!-- TBS_BUILD: 2026-12-22 07:16:08 -->
+</style>  <!-- TBS_BUILD: 2026-12-23 07:33:30 -->
 </head>
 <body>
   <div id="toastContainer"></div>
@@ -1612,7 +1612,7 @@
   .tbs-action-tile {
     position: relative;
     overflow: hidden;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
   }
   .tbs-action-tile:hover {
     transform: translateY(-3px);
@@ -1620,6 +1620,89 @@
   }
   .tbs-action-tile:active {
     transform: scale(0.97);
+  }
+
+   
+  .tbs-info-tile {
+    --tbs-accent: #10B981;
+    --tbs-grad: linear-gradient(135deg, #34D399, #10B981);
+    --tbs-soft: #ECFDF5;
+    --tbs-bd: rgba(16, 185, 129, 0.28);
+    --tbs-glow: rgba(16, 185, 129, 0.34);
+    background: linear-gradient(135deg, var(--tbs-soft) 0%, #ffffff 72%);
+    border: 1px solid var(--tbs-bd);
+    border-left: 4px solid var(--tbs-accent);
+    box-shadow: 0 6px 18px -10px var(--tbs-glow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .tbs-info-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px var(--tbs-glow);
+  }
+  .tbs-info-icon {
+    background: var(--tbs-grad);
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 6px 14px -4px var(--tbs-glow);
+  }
+
+  .tbs-service-tile {
+    --tbs-accent: #16A34A;
+    --tbs-grad: linear-gradient(135deg, #22C55E, #10B981);
+    --tbs-soft: #F0FDF4;
+    --tbs-badge-bg: #DCFCE7;
+    --tbs-badge-tx: #15803D;
+    --tbs-bd: rgba(22, 163, 74, 0.28);
+    --tbs-glow: rgba(22, 163, 74, 0.34);
+    background: linear-gradient(155deg, var(--tbs-soft) 0%, #ffffff 68%);
+    border: 1px solid var(--tbs-bd);
+    border-top: 4px solid var(--tbs-accent);
+    box-shadow: 0 8px 22px -12px var(--tbs-glow);
+  }
+  .tbs-service-tile:hover {
+    border-color: var(--tbs-accent);
+    box-shadow: 0 16px 30px -14px var(--tbs-glow);
+  }
+  .tbs-service-icon {
+    background: var(--tbs-grad);
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    box-shadow: 0 8px 18px -5px var(--tbs-glow);
+    transition: transform 0.24s ease, box-shadow 0.24s ease;
+  }
+  .tbs-service-tile:hover .tbs-service-icon {
+    transform: scale(1.08);
+  }
+  .tbs-service-badge {
+    background: var(--tbs-badge-bg);
+    color: var(--tbs-badge-tx);
+    border: 1px solid var(--tbs-bd);
+  }
+  .tbs-service-arrow {
+    background: var(--tbs-badge-bg);
+    color: var(--tbs-badge-tx);
+    transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
+  }
+  .tbs-service-tile:hover .tbs-service-arrow {
+    background: var(--tbs-grad);
+    color: #ffffff;
+    transform: translateX(3px);
+  }
+  .tbs-service-watermark {
+    position: absolute;
+    right: -8px;
+    bottom: -12px;
+    font-size: 80px;
+    line-height: 1;
+    color: var(--tbs-accent);
+    opacity: 0.11;
+    transform: rotate(-10deg);
+    pointer-events: none;
+    transition: transform 0.28s ease, opacity 0.28s ease;
+  }
+  .tbs-service-tile:hover .tbs-service-watermark {
+    opacity: 0.17;
+    transform: rotate(-4deg) scale(1.06);
   }
 
    
@@ -1649,8 +1732,12 @@
       border-radius: 22px;
       margin: -6px;
     }
-    .tbs-action-tile:hover {
+    .tbs-action-tile:hover,
+    .tbs-info-tile:hover {
       transform: none;
+    }
+    .tbs-service-watermark {
+      font-size: 68px;
     }
   }
 </style>
@@ -2095,99 +2182,105 @@
             <!-- CỘT PHẢI (7/12): THÔNG TIN CÔNG TÁC & TRUNG TÂM TIỆN ÍCH -->
             <div class="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
 
-              <!-- KHỐI 1: THÔNG TIN CÔNG TÁC (MOBILE TỰ CO GIÃN THÔNG MINH) -->
+              <!-- KHỐI 1: THÔNG TIN CÔNG TÁC (TƯƠI SÁNG, RIÊNG TBS NMLX) -->
               <div class="tbs-glass-panel rounded-[26px] p-4 sm:p-5 tbs-reveal tbs-delay-2">
                 <div class="flex items-center justify-between mb-3.5">
-                  <h3 class="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-tbs-primary flex items-center justify-center">
-                      <i class="fa-solid fa-briefcase text-[11px]"></i>
+                  <h3 class="text-[11px] font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 border border-emerald-200 flex items-center justify-center">
+                      <i class="fa-solid fa-address-card text-[11px]"></i>
                     </span>
                     Thông tin công tác
                   </h3>
-                  <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70">
-                    <i class="fa-solid fa-circle-check text-[9px]"></i> Đồng bộ DSTN
+                  <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                    <i class="fa-solid fa-circle-check text-[9px] text-emerald-500"></i> Đồng bộ DSTN
                   </span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                   <!-- Nhà máy -->
-                  <div class="col-span-1 bg-white/90 hover:bg-purple-50/60 border border-slate-200/70 rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 shadow-sm transition">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-500/20">
-                      <i class="fa-solid fa-industry text-xs sm:text-sm"></i>
+                  <div class="col-span-1 tbs-info-tile rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3"
+                    style="--tbs-accent: #10B981; --tbs-grad: linear-gradient(135deg, #34D399, #10B981); --tbs-soft: #ECFDF5; --tbs-bd: rgba(16, 185, 129, 0.28); --tbs-glow: rgba(16, 185, 129, 0.34);">
+                    <div class="tbs-info-icon w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-warehouse text-xs sm:text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                      <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Nhà máy</div>
+                      <div class="text-[9px] sm:text-[10px] font-bold text-emerald-600/80 uppercase tracking-wider">Nhà máy</div>
                       <div class="text-xs sm:text-sm font-black text-slate-800 mt-0.5 truncate">${safeFactory}</div>
                     </div>
                   </div>
 
                   <!-- Bộ phận / PX -->
-                  <div class="col-span-1 bg-white/90 hover:bg-blue-50/60 border border-slate-200/70 rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 shadow-sm transition">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20">
-                      <i class="fa-solid fa-sitemap text-xs sm:text-sm"></i>
+                  <div class="col-span-1 tbs-info-tile rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3"
+                    style="--tbs-accent: #84CC16; --tbs-grad: linear-gradient(135deg, #A3E635, #65A30D); --tbs-soft: #F7FEE7; --tbs-bd: rgba(132, 204, 22, 0.32); --tbs-glow: rgba(132, 204, 22, 0.34);">
+                    <div class="tbs-info-icon w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-gears text-xs sm:text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                      <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Bộ phận / PX</div>
+                      <div class="text-[9px] sm:text-[10px] font-bold text-lime-700/80 uppercase tracking-wider">Bộ phận / PX</div>
                       <div class="text-xs sm:text-sm font-black text-slate-800 mt-0.5 break-words leading-tight">${safeDept}</div>
                     </div>
                   </div>
 
-                  <!-- Line / Tổ (Full width trên mobile nhỏ để đọc cực thoáng) -->
-                  <div class="col-span-2 sm:col-span-1 bg-white/90 hover:bg-emerald-50/60 border border-slate-200/70 rounded-2xl p-3 sm:p-3.5 flex items-center gap-3 shadow-sm transition">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/20">
-                      <i class="fa-solid fa-layer-group text-xs sm:text-sm"></i>
+                  <!-- Line / Tổ (Full width trên mobile nhỏ để đọc thoáng) -->
+                  <div class="col-span-2 sm:col-span-1 tbs-info-tile rounded-2xl p-3 sm:p-3.5 flex items-center gap-3"
+                    style="--tbs-accent: #0EA5E9; --tbs-grad: linear-gradient(135deg, #38BDF8, #0284C7); --tbs-soft: #F0F9FF; --tbs-bd: rgba(14, 165, 233, 0.28); --tbs-glow: rgba(14, 165, 233, 0.32);">
+                    <div class="tbs-info-icon w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-people-group text-xs sm:text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                      <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Line / Tổ sản xuất</div>
+                      <div class="text-[9px] sm:text-[10px] font-bold text-sky-600/80 uppercase tracking-wider">Line / Tổ sản xuất</div>
                       <div class="text-xs sm:text-sm font-black text-slate-800 mt-0.5 break-words leading-snug">${safeLineTeam}</div>
                     </div>
                   </div>
 
-                  <!-- Vị trí / Chức danh (Full width trên mobile nhỏ để không bị cắt chữ dài) -->
-                  <div class="col-span-2 sm:col-span-1 bg-white/90 hover:bg-amber-50/60 border border-slate-200/70 rounded-2xl p-3 sm:p-3.5 flex items-center gap-3 shadow-sm transition">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
-                      <i class="fa-solid fa-user-tie text-xs sm:text-sm"></i>
+                  <!-- Vị trí / Chức danh (Full width trên mobile nhỏ để không cắt chữ dài) -->
+                  <div class="col-span-2 sm:col-span-1 tbs-info-tile rounded-2xl p-3 sm:p-3.5 flex items-center gap-3"
+                    style="--tbs-accent: #F43F5E; --tbs-grad: linear-gradient(135deg, #FB7185, #E11D48); --tbs-soft: #FFF1F2; --tbs-bd: rgba(244, 63, 94, 0.28); --tbs-glow: rgba(244, 63, 94, 0.30);">
+                    <div class="tbs-info-icon w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-id-card-clip text-xs sm:text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                      <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vị trí / Chức danh</div>
+                      <div class="text-[9px] sm:text-[10px] font-bold text-rose-600/80 uppercase tracking-wider">Vị trí / Chức danh</div>
                       <div class="text-xs sm:text-sm font-black text-slate-800 mt-0.5 break-words leading-snug">${safePos}</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- KHỐI 2: TRUNG TÂM TIỆN ÍCH & CHỨC NĂNG (BENTO 2x2) -->
+              <!-- KHỐI 2: TRUNG TÂM TIỆN ÍCH & CHỨC NĂNG (BENTO 2x2 TƯƠI SÁNG) -->
               <div class="tbs-glass-panel rounded-[26px] p-4 sm:p-5 tbs-reveal tbs-delay-3 flex-1 flex flex-col">
                 <div class="flex items-center justify-between mb-3.5">
-                  <h3 class="text-[11px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-tbs-primary flex items-center justify-center">
-                      <i class="fa-solid fa-shapes text-[11px]"></i>
+                  <h3 class="text-[11px] font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 border border-emerald-200 flex items-center justify-center">
+                      <i class="fa-solid fa-table-cells-large text-[11px]"></i>
                     </span>
                     Tiện ích & Chức năng
                   </h3>
                   ${myCount > 0 ? `
-                    <button type="button" onclick="viewMyImprovementsFromProfile()" class="text-[11px] font-extrabold text-tbs-primary hover:underline flex items-center gap-1">
+                    <button type="button" onclick="viewMyImprovementsFromProfile()" class="text-[11px] font-extrabold text-emerald-600 hover:underline flex items-center gap-1">
                       <span>${myCount} sáng kiến của tôi</span>
                       <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </button>` : ''}
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-rows-2 gap-3 flex-1">
-                  <!-- 1. Đăng ký cải tiến (Featured) -->
+                  <!-- 1. Đăng ký cải tiến (Xanh lá tươi) -->
                   <button type="button" onclick="openRegisterFromProfile()"
-                    class="tbs-action-tile group text-left p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/80 to-white border border-amber-200/90 hover:border-amber-400 flex flex-col justify-between gap-3.5">
-                    <div class="flex items-center justify-between w-full">
-                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-white flex items-center justify-center text-lg shadow-lg shadow-amber-500/30 group-hover:scale-105 transition-transform">
-                        <i class="fa-solid fa-lightbulb"></i>
+                    style="--tbs-accent: #16A34A; --tbs-grad: linear-gradient(135deg, #22C55E, #10B981); --tbs-soft: #ECFDF5; --tbs-badge-bg: #DCFCE7; --tbs-badge-tx: #15803D; --tbs-bd: rgba(22, 163, 74, 0.28); --tbs-glow: rgba(22, 163, 74, 0.34);"
+                    class="tbs-action-tile tbs-service-tile group text-left p-4 rounded-2xl flex flex-col justify-between gap-3.5">
+                    <i class="fa-solid fa-rocket tbs-service-watermark"></i>
+                    <div class="relative z-10 flex items-center justify-between w-full">
+                      <div class="tbs-service-icon w-11 h-11 rounded-full flex items-center justify-center text-base">
+                        <i class="fa-solid fa-rocket"></i>
                       </div>
-                      <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase bg-white/95 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200 shadow-sm">
-                        <i class="fa-solid fa-bolt text-amber-500"></i> Nhanh 1 phút
+                      <span class="tbs-service-badge inline-flex items-center gap-1 text-[10px] font-black uppercase px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-bolt text-[9px]"></i> Nhanh 1 phút
                       </span>
                     </div>
-                    <div>
+                    <div class="relative z-10">
                       <div class="text-sm sm:text-[15px] font-black text-slate-900 flex items-center justify-between">
                         <span>Đăng ký cải tiến</span>
-                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+                        <span class="tbs-service-arrow w-6 h-6 rounded-full flex items-center justify-center">
                           <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </span>
                       </div>
@@ -2195,21 +2288,23 @@
                     </div>
                   </button>
 
-                  <!-- 2. Thư viện cải tiến (2 lựa chọn: NMLX & Ngành) -->
+                  <!-- 2. Thư viện cải tiến (Xanh da trời sáng) -->
                   <button type="button" onclick="openLibraryChoiceModal()"
-                    class="tbs-action-tile group text-left p-4 rounded-2xl bg-gradient-to-br from-blue-50 via-indigo-50/70 to-white border border-blue-200/90 hover:border-blue-400 flex flex-col justify-between gap-3.5">
-                    <div class="flex items-center justify-between w-full">
-                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 text-white flex items-center justify-center text-lg shadow-lg shadow-blue-600/30 group-hover:scale-105 transition-transform">
-                        <i class="fa-solid fa-book-open"></i>
+                    style="--tbs-accent: #0EA5E9; --tbs-grad: linear-gradient(135deg, #38BDF8, #0284C7); --tbs-soft: #F0F9FF; --tbs-badge-bg: #E0F2FE; --tbs-badge-tx: #0369A1; --tbs-bd: rgba(14, 165, 233, 0.28); --tbs-glow: rgba(14, 165, 233, 0.34);"
+                    class="tbs-action-tile tbs-service-tile group text-left p-4 rounded-2xl flex flex-col justify-between gap-3.5">
+                    <i class="fa-solid fa-swatchbook tbs-service-watermark"></i>
+                    <div class="relative z-10 flex items-center justify-between w-full">
+                      <div class="tbs-service-icon w-11 h-11 rounded-full flex items-center justify-center text-base">
+                        <i class="fa-solid fa-swatchbook"></i>
                       </div>
-                      <span class="text-[10px] font-black uppercase bg-white/95 text-blue-700 px-2.5 py-1 rounded-full border border-blue-200 shadow-sm">
+                      <span class="tbs-service-badge text-[10px] font-black uppercase px-2.5 py-1 rounded-full">
                         NMLX · Ngành
                       </span>
                     </div>
-                    <div>
+                    <div class="relative z-10">
                       <div class="text-sm sm:text-[15px] font-black text-slate-900 flex items-center justify-between">
                         <span>Thư viện cải tiến</span>
-                        <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+                        <span class="tbs-service-arrow w-6 h-6 rounded-full flex items-center justify-center">
                           <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </span>
                       </div>
@@ -2217,21 +2312,23 @@
                     </div>
                   </button>
 
-                  <!-- 3. Bảng xếp hạng -->
+                  <!-- 3. Bảng xếp hạng (Vàng nắng) -->
                   <button type="button" onclick="enterPortalFeature('ranking')"
-                    class="tbs-action-tile group text-left p-4 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white border border-emerald-200/90 hover:border-emerald-400 flex flex-col justify-between gap-3.5">
-                    <div class="flex items-center justify-between w-full">
-                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-tbs-primary text-white flex items-center justify-center text-lg shadow-lg shadow-emerald-600/30 group-hover:scale-105 transition-transform">
-                        <i class="fa-solid fa-trophy"></i>
+                    style="--tbs-accent: #F59E0B; --tbs-grad: linear-gradient(135deg, #FBBF24, #EA580C); --tbs-soft: #FFFBEB; --tbs-badge-bg: #FEF3C7; --tbs-badge-tx: #B45309; --tbs-bd: rgba(245, 158, 11, 0.32); --tbs-glow: rgba(245, 158, 11, 0.34);"
+                    class="tbs-action-tile tbs-service-tile group text-left p-4 rounded-2xl flex flex-col justify-between gap-3.5">
+                    <i class="fa-solid fa-ranking-star tbs-service-watermark"></i>
+                    <div class="relative z-10 flex items-center justify-between w-full">
+                      <div class="tbs-service-icon w-11 h-11 rounded-full flex items-center justify-center text-base">
+                        <i class="fa-solid fa-ranking-star"></i>
                       </div>
-                      <span class="text-[10px] font-black uppercase bg-white/95 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200 shadow-sm">
+                      <span class="tbs-service-badge text-[10px] font-black uppercase px-2.5 py-1 rounded-full">
                         Top 15
                       </span>
                     </div>
-                    <div>
+                    <div class="relative z-10">
                       <div class="text-sm sm:text-[15px] font-black text-slate-900 flex items-center justify-between">
                         <span>Bảng xếp hạng</span>
-                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+                        <span class="tbs-service-arrow w-6 h-6 rounded-full flex items-center justify-center">
                           <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </span>
                       </div>
@@ -2239,22 +2336,24 @@
                     </div>
                   </button>
 
-                  <!-- 4. Hộp thư góp ý -->
+                  <!-- 4. Hộp thư góp ý (Hồng san hô) -->
                   <button type="button"
                     onclick="window.FeedbackApp ? FeedbackApp.open('submit') : showToast('Chưa nạp JS_Feedback.html vào Index.html', 'error')"
-                    class="tbs-action-tile group text-left p-4 rounded-2xl bg-gradient-to-br from-teal-50/90 via-cyan-50/60 to-white border border-teal-200/80 hover:border-teal-300 flex flex-col justify-between gap-3.5 cursor-pointer">
-                    <div class="flex items-center justify-between w-full">
-                      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center text-lg shadow-md shadow-teal-600/20">
-                        <i class="fa-solid fa-envelope-open-text"></i>
+                    style="--tbs-accent: #F43F5E; --tbs-grad: linear-gradient(135deg, #FB7185, #E11D48); --tbs-soft: #FFF1F2; --tbs-badge-bg: #FFE4E6; --tbs-badge-tx: #BE123C; --tbs-bd: rgba(244, 63, 94, 0.28); --tbs-glow: rgba(244, 63, 94, 0.30);"
+                    class="tbs-action-tile tbs-service-tile group text-left p-4 rounded-2xl flex flex-col justify-between gap-3.5 cursor-pointer">
+                    <i class="fa-solid fa-comments tbs-service-watermark"></i>
+                    <div class="relative z-10 flex items-center justify-between w-full">
+                      <div class="tbs-service-icon w-11 h-11 rounded-full flex items-center justify-center text-base">
+                        <i class="fa-solid fa-comments"></i>
                       </div>
-                      <span class="text-[10px] font-extrabold uppercase bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full">
+                      <span class="tbs-service-badge text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">
                         Đang mở
                       </span>
                     </div>
-                    <div>
+                    <div class="relative z-10">
                       <div class="text-sm sm:text-[15px] font-black text-slate-900 flex items-center justify-between">
                         <span>Hộp thư góp ý</span>
-                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center group-hover:translate-x-1 transition-transform">
+                        <span class="tbs-service-arrow w-6 h-6 rounded-full flex items-center justify-center">
                           <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </span>
                       </div>
@@ -2711,8 +2810,8 @@
         <div class="tbs-titanium-card text-white p-5 relative">
           <div class="relative z-10 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                <i id="libModalHeaderIcon" class="fa-solid fa-book-open text-lime-300 text-lg"></i>
+              <div class="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <i id="libModalHeaderIcon" class="fa-solid fa-swatchbook text-lime-300 text-lg"></i>
               </div>
               <div class="min-w-0">
                 <div id="libModalSubtitle" class="text-[10px] font-extrabold uppercase tracking-widest text-lime-300">Thư viện sáng kiến</div>
@@ -2750,20 +2849,21 @@
 
     if (title) title.textContent = 'Chọn Thư Viện Cải Tiến';
     if (sub) sub.textContent = 'Thư viện sáng kiến';
-    if (icon) icon.className = 'fa-solid fa-book-open text-lime-300 text-lg';
+    if (icon) icon.className = 'fa-solid fa-swatchbook text-lime-300 text-lg';
 
     body.innerHTML = `
       <div class="space-y-3">
         <!-- Lựa chọn 1: Thư viện nội bộ NMLX -->
         <button type="button" onclick="enterPortalFeature('library')"
-          class="w-full text-left group p-4 rounded-2xl border-2 border-emerald-200/80 bg-emerald-50/40 hover:bg-emerald-50 hover:border-tbs-primary active:scale-[0.98] transition flex items-center gap-3.5 shadow-sm">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0A4A2E] to-[#146B45] text-white flex items-center justify-center text-xl shrink-0 shadow">
-            <i class="fa-solid fa-industry"></i>
+          style="--tbs-accent: #0A4A2E; --tbs-accent-bg: rgba(10, 74, 46, 0.08); --tbs-accent-bd: rgba(10, 74, 46, 0.24);"
+          class="tbs-info-tile w-full text-left group p-4 rounded-2xl active:scale-[0.98] transition flex items-center gap-3.5">
+          <div class="tbs-info-icon w-11 h-11 rounded-full flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-warehouse"></i>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="text-sm font-black text-slate-800 group-hover:text-tbs-primary">Thư viện NMLX</span>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Nội bộ</span>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#0A4A2E]/10 text-[#0A4A2E]">Nội bộ</span>
             </div>
             <div class="text-xs text-slate-500 mt-0.5 leading-snug">Xem & tra cứu sáng kiến cải tiến ngay trong Nhà máy Long Xuyên</div>
           </div>
@@ -2772,18 +2872,19 @@
 
         <!-- Lựa chọn 2: Thư viện Ngành (App Ngành) -->
         <button type="button" onclick="openIndustryAppStep()"
-          class="w-full text-left group p-4 rounded-2xl border-2 border-blue-200/80 bg-blue-50/40 hover:bg-blue-50 hover:border-blue-500 active:scale-[0.98] transition flex items-center gap-3.5 shadow-sm">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xl shrink-0 shadow">
+          style="--tbs-accent: #1E293B; --tbs-accent-bg: rgba(30, 41, 59, 0.08); --tbs-accent-bd: rgba(30, 41, 59, 0.22);"
+          class="tbs-info-tile w-full text-left group p-4 rounded-2xl active:scale-[0.98] transition flex items-center gap-3.5">
+          <div class="tbs-info-icon w-11 h-11 rounded-full flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-globe"></i>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-black text-slate-800 group-hover:text-blue-700">Thư viện Ngành</span>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">App Ngành</span>
+              <span class="text-sm font-black text-slate-800 group-hover:text-slate-950">Thư viện Ngành</span>
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">App Ngành</span>
             </div>
             <div class="text-xs text-slate-500 mt-0.5 leading-snug">Mở App cải tiến toàn Ngành kèm nút Copy tài khoản & mật khẩu 1 chạm</div>
           </div>
-          <i class="fa-solid fa-arrow-up-right-from-square text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition shrink-0"></i>
+          <i class="fa-solid fa-arrow-up-right-from-square text-slate-300 group-hover:text-slate-700 group-hover:translate-x-0.5 transition shrink-0"></i>
         </button>
       </div>
     `;
