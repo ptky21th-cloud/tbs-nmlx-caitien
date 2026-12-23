@@ -831,7 +831,228 @@
   }
 }
 
-</style>  <!-- TBS_BUILD: 2026-12-23 07:36:04 -->
+ 
+.org-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.22s ease, opacity 0.18s ease;
+}
+.org-acc-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.org-acc-inner {
+  overflow: hidden;
+}
+.org-acc-chevron {
+  transition: transform 0.2s ease;
+}
+.org-acc-chevron.is-open {
+  transform: rotate(90deg);
+}
+
+
+ 
+@keyframes vipBorderSpin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes vipAuraPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px var(--vip-rim), 0 0 14px var(--vip-glow), 0 0 28px var(--vip-glow-soft), 0 12px 28px rgba(0, 0, 0, 0.24);
+  }
+  50% {
+    box-shadow: 0 0 0 1.5px var(--vip-rim), 0 0 24px var(--vip-glow), 0 0 46px var(--vip-glow-soft), 0 16px 34px rgba(0, 0, 0, 0.28);
+  }
+}
+@keyframes vipCrownFloat {
+  0%, 100% { transform: translate(-50%, 0) scale(1); filter: drop-shadow(0 0 6px var(--vip-glow)); }
+  50%      { transform: translate(-50%, -5px) scale(1.08); filter: drop-shadow(0 0 14px var(--vip-glow)); }
+}
+@keyframes vipTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1.2) rotate(18deg); }
+}
+@keyframes vipSheenSweep {
+  0%   { transform: translateX(-140%) skewX(-22deg); }
+  55%  { transform: translateX(220%) skewX(-22deg); }
+  100% { transform: translateX(220%) skewX(-22deg); }
+}
+@keyframes vipRingPulse {
+  0%, 100% { box-shadow: 0 0 0 3.5px var(--vip-ring), 0 0 18px var(--vip-glow); }
+  50%      { box-shadow: 0 0 0 5.5px var(--vip-ring), 0 0 30px var(--vip-glow); }
+}
+
+ 
+.vip-tier-1 {
+  --vip-pad: 4px;
+  --vip-spin: 3.8s;
+  --vip-rim: rgba(180, 105, 0, 0.55);
+  --vip-ring: #ffd84d;
+  --vip-glow: rgba(255, 204, 0, 0.88);
+  --vip-glow-soft: rgba(255, 170, 0, 0.42);
+  --vip-spark-color: #fff6b3;
+  --vip-badge-bg: linear-gradient(135deg, #fff6b3 0%, #f5b700 48%, #b86e00 100%);
+  --vip-badge-text: #2a1800;
+  --vip-conic: conic-gradient(from 0deg, #fff4a3, #f5b700, #8a5200, #ffd84d, #ffffff, #f5b700, #fff4a3);
+  --vip-bg-top: #073823;
+  --vip-bg-mid: #094a2d;
+  --vip-bg-bot: #042416;
+}
+
+ 
+.vip-tier-2 {
+  --vip-pad: 3.5px;
+  --vip-spin: 5.2s;
+  --vip-rim: rgba(71, 85, 105, 0.55);
+  --vip-ring: #e2e8f0;
+  --vip-glow: rgba(186, 230, 253, 0.85);
+  --vip-glow-soft: rgba(148, 163, 184, 0.40);
+  --vip-spark-color: #f0f9ff;
+  --vip-badge-bg: linear-gradient(135deg, #ffffff 0%, #cbd5e1 52%, #475569 100%);
+  --vip-badge-text: #0f172a;
+  --vip-conic: conic-gradient(from 0deg, #ffffff, #cbd5e1, #334155, #bae6fd, #ffffff, #64748b, #f1f5f9, #ffffff);
+  --vip-bg-top: #0b332f;
+  --vip-bg-mid: #0d4540;
+  --vip-bg-bot: #072025;
+}
+
+ 
+.vip-tier-3 {
+  --vip-pad: 3.5px;
+  --vip-spin: 6.8s;
+  --vip-rim: rgba(124, 45, 18, 0.55);
+  --vip-ring: #e59866;
+  --vip-glow: rgba(205, 127, 50, 0.82);
+  --vip-glow-soft: rgba(154, 52, 18, 0.38);
+  --vip-spark-color: #fde6d2;
+  --vip-badge-bg: linear-gradient(135deg, #f8d8c0 0%, #cd7f32 52%, #6b2e0a 100%);
+  --vip-badge-text: #fff8f1;
+  --vip-conic: conic-gradient(from 0deg, #f3cbb0, #cd7f32, #5c2508, #e08d52, #fbe8d8, #8c4014, #cd7f32, #f3cbb0);
+  --vip-bg-top: #1d3522;
+  --vip-bg-mid: #0f412a;
+  --vip-bg-bot: #1f1712;
+}
+
+ 
+.vip-card-shell {
+  position: relative;
+  padding: var(--vip-pad, 3.5px);
+  border-radius: 26px;
+  overflow: hidden;
+  animation: vipAuraPulse 2.4s ease-in-out infinite;
+}
+.vip-card-shell::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260%;
+  height: 260%;
+  background: var(--vip-conic);
+  animation: vipBorderSpin var(--vip-spin, 4.5s) linear infinite;
+  z-index: 0;
+}
+
+ 
+.vip-card-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: 22.5px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 18%, var(--vip-glow-soft) 0%, transparent 55%),
+    linear-gradient(160deg, var(--vip-bg-top) 0%, var(--vip-bg-mid) 55%, var(--vip-bg-bot) 100%);
+}
+.vip-card-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  pointer-events: none;
+  animation: vipSheenSweep 4.8s ease-in-out infinite;
+}
+
+ 
+.vip-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+}
+.vip-avatar-ring {
+  border-radius: 9999px;
+  animation: vipRingPulse 2s ease-in-out infinite;
+}
+.vip-crown-icon {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  width: 42px;
+  height: 30px;
+  animation: vipCrownFloat 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+.vip-sparkle {
+  position: absolute;
+  font-size: 13px;
+  color: var(--vip-spark-color, #fff6b3);
+  animation: vipTwinkle 1.7s ease-in-out infinite;
+  pointer-events: none;
+}
+.vip-sparkle-l { top: -8px; left: -16px; animation-delay: 0.1s; }
+.vip-sparkle-r { top: 6px; right: -18px; animation-delay: 0.85s; }
+
+ 
+.vip-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: var(--vip-badge-bg);
+  color: var(--vip-badge-text);
+  box-shadow: 0 3px 12px var(--vip-glow-soft);
+}
+
+ 
+.vip-congrats-banner {
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 52%, #ecfdf5 100%);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.18);
+}
+.vip-congrats-banner.is-tier-2 {
+  border-color: #64748b;
+  background: linear-gradient(90deg, #f8fafc 0%, #e0f2fe 55%, #ecfdf5 100%);
+  box-shadow: 0 6px 18px rgba(71, 85, 105, 0.16);
+}
+.vip-congrats-banner.is-tier-3 {
+  border-color: #cd7f32;
+  background: linear-gradient(90deg, #fff5eb 0%, #f8dcc4 55%, #ecfdf5 100%);
+  box-shadow: 0 6px 18px rgba(154, 52, 18, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vip-card-shell, .vip-card-shell::before, .vip-card-inner::after,
+  .vip-avatar-ring, .vip-crown-icon, .vip-sparkle {
+    animation: none !important;
+  }
+}
+
+
+</style>  <!-- TBS_BUILD: 2026-12-23 09:07:31 -->
 </head>
 <body>
   <div id="toastContainer"></div>
@@ -1727,6 +1948,265 @@
   }
 
    
+  @keyframes vipBorderSpin {
+    0%   { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  @keyframes vipAuraPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 1px var(--vip-rim), 0 0 14px var(--vip-glow), 0 0 28px var(--vip-glow-soft), 0 14px 32px rgba(0, 0, 0, 0.24);
+    }
+    50% {
+      box-shadow: 0 0 0 1.5px var(--vip-rim), 0 0 26px var(--vip-glow), 0 0 48px var(--vip-glow-soft), 0 18px 36px rgba(0, 0, 0, 0.30);
+    }
+  }
+  @keyframes vipCrownFloat {
+    0%, 100% { transform: translate(-50%, 0) scale(1); filter: drop-shadow(0 0 6px var(--vip-glow)); }
+    50%      { transform: translate(-50%, -5px) scale(1.08); filter: drop-shadow(0 0 14px var(--vip-glow)); }
+  }
+  @keyframes vipTwinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1.22) rotate(18deg); }
+  }
+  @keyframes vipSheenSweep {
+    0%   { transform: translateX(-160%) skewX(-22deg); }
+    52%  { transform: translateX(260%) skewX(-22deg); }
+    100% { transform: translateX(260%) skewX(-22deg); }
+  }
+  @keyframes vipRingPulse {
+    0%, 100% { box-shadow: 0 0 0 2px var(--vip-ring), 0 0 18px var(--vip-glow); }
+    50%      { box-shadow: 0 0 0 3.5px var(--vip-ring), 0 0 32px var(--vip-glow); }
+  }
+
+   
+  .vip-tier-1 {
+    --vip-pad: 4.5px;
+    --vip-ring-pad: 4.5px;
+    --vip-spin: 3.8s;
+    --vip-rim: rgba(180, 105, 0, 0.58);
+    --vip-ring: #ffd84d;
+    --vip-glow: rgba(255, 204, 0, 0.88);
+    --vip-glow-soft: rgba(255, 170, 0, 0.42);
+    --vip-corner-glow: rgba(255, 216, 77, 0.28);
+    --vip-spark-color: #fff6b3;
+    --vip-letter-color: #fff7bd;
+    --vip-kpi-bd: rgba(255, 216, 77, 0.45);
+    --vip-badge-bg: linear-gradient(135deg, #fff6b3 0%, #f5b700 48%, #b86e00 100%);
+    --vip-badge-text: #2a1800;
+    --vip-conic: conic-gradient(from 0deg, #fff4a3, #f5b700, #8a5200, #ffd84d, #ffffff, #f5b700, #fff4a3);
+    --vip-bg-top: #073823;
+    --vip-bg-mid: #094a2d;
+    --vip-bg-bot: #042416;
+  }
+
+   
+  .vip-tier-2 {
+    --vip-pad: 4px;
+    --vip-ring-pad: 4px;
+    --vip-spin: 5.2s;
+    --vip-rim: rgba(71, 85, 105, 0.6);
+    --vip-ring: #e2e8f0;
+    --vip-glow: rgba(186, 230, 253, 0.85);
+    --vip-glow-soft: rgba(148, 163, 184, 0.40);
+    --vip-corner-glow: rgba(186, 230, 253, 0.26);
+    --vip-spark-color: #f0f9ff;
+    --vip-letter-color: #f8fafc;
+    --vip-kpi-bd: rgba(226, 232, 240, 0.42);
+    --vip-badge-bg: linear-gradient(135deg, #ffffff 0%, #cbd5e1 52%, #475569 100%);
+    --vip-badge-text: #0f172a;
+    --vip-conic: conic-gradient(from 0deg, #ffffff, #cbd5e1, #334155, #bae6fd, #ffffff, #64748b, #f1f5f9, #ffffff);
+    --vip-bg-top: #0b332f;
+    --vip-bg-mid: #0d4540;
+    --vip-bg-bot: #072025;
+  }
+
+   
+  .vip-tier-3 {
+    --vip-pad: 4px;
+    --vip-ring-pad: 4px;
+    --vip-spin: 6.8s;
+    --vip-rim: rgba(124, 45, 18, 0.58);
+    --vip-ring: #e59866;
+    --vip-glow: rgba(205, 127, 50, 0.84);
+    --vip-glow-soft: rgba(154, 52, 18, 0.38);
+    --vip-corner-glow: rgba(229, 152, 102, 0.26);
+    --vip-spark-color: #fde6d2;
+    --vip-letter-color: #ffe6ce;
+    --vip-kpi-bd: rgba(229, 152, 102, 0.45);
+    --vip-badge-bg: linear-gradient(135deg, #f8d8c0 0%, #cd7f32 52%, #6b2e0a 100%);
+    --vip-badge-text: #fff8f1;
+    --vip-conic: conic-gradient(from 0deg, #f3cbb0, #cd7f32, #5c2508, #e08d52, #fbe8d8, #8c4014, #cd7f32, #f3cbb0);
+    --vip-bg-top: #1d3522;
+    --vip-bg-mid: #0f412a;
+    --vip-bg-bot: #1f1712;
+  }
+
+  .vip-card-shell {
+    position: relative;
+    padding: var(--vip-pad, 4px);
+    border-radius: 30px;
+    overflow: hidden;
+    animation: vipAuraPulse 2.4s ease-in-out infinite;
+  }
+  .vip-card-shell::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 280%;
+    height: 280%;
+    background: var(--vip-conic);
+    animation: vipBorderSpin var(--vip-spin, 4.5s) linear infinite;
+    z-index: 0;
+  }
+
+  .tbs-titanium-card.vip-card-inner {
+    position: relative;
+    z-index: 1;
+    border: none;
+    border-radius: calc(30px - var(--vip-pad, 4px));
+    overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    background:
+      radial-gradient(circle at 50% 20%, var(--vip-glow-soft) 0%, transparent 54%),
+      radial-gradient(circle at 88% 12%, var(--vip-corner-glow), transparent 44%),
+      linear-gradient(150deg, var(--vip-bg-top) 0%, var(--vip-bg-mid) 54%, var(--vip-bg-bot) 100%);
+  }
+  .tbs-titanium-card.vip-card-inner::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    animation: vipSheenSweep 4.8s ease-in-out infinite;
+  }
+
+   
+  .vip-avatar-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 24px;
+    margin-bottom: 14px;
+  }
+  .tbs-avatar-ring.vip-avatar-ring {
+    padding: var(--vip-ring-pad, 4px);
+    box-shadow: 0 0 0 2px var(--vip-ring), 0 0 20px var(--vip-glow);
+    animation: vipRingPulse 2s ease-in-out infinite;
+  }
+  .tbs-avatar-ring.vip-avatar-ring::before {
+    background: var(--vip-conic);
+    animation: tbsSpinSlow var(--vip-spin, 4s) linear infinite;
+  }
+  .vip-avatar-letter {
+    color: var(--vip-letter-color, #fff9d2);
+    text-shadow: 0 0 14px var(--vip-glow);
+  }
+  .vip-crown-icon {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    width: 44px;
+    height: 32px;
+    animation: vipCrownFloat 2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .vip-sparkle {
+    position: absolute;
+    font-size: 14px;
+    line-height: 1;
+    color: var(--vip-spark-color, #fff6b3);
+    text-shadow: 0 0 8px var(--vip-glow);
+    animation: vipTwinkle 1.7s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .vip-sparkle-l { top: -8px; left: -18px; animation-delay: 0.1s; }
+  .vip-sparkle-r { top: 8px; right: -20px; animation-delay: 0.85s; }
+
+   
+  .vip-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4.5px 13px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    background: var(--vip-badge-bg);
+    color: var(--vip-badge-text);
+    box-shadow: 0 3px 14px var(--vip-glow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+   
+  .vip-kpi-box {
+    border-color: var(--vip-kpi-bd);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 16px var(--vip-glow-soft);
+  }
+
+   
+  .vip-congrats-banner {
+    border-radius: 18px;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid #f59e0b;
+    background: linear-gradient(95deg, #fffbeb 0%, #fef3c7 52%, #ecfdf5 100%);
+    box-shadow: 0 8px 22px -6px rgba(245, 158, 11, 0.28);
+  }
+  .vip-congrats-banner.is-tier-2 {
+    border-color: #64748b;
+    background: linear-gradient(95deg, #f8fafc 0%, #e0f2fe 55%, #ecfdf5 100%);
+    box-shadow: 0 8px 22px -6px rgba(71, 85, 105, 0.24);
+  }
+  .vip-congrats-banner.is-tier-3 {
+    border-color: #cd7f32;
+    background: linear-gradient(95deg, #fff5eb 0%, #f8dcc4 55%, #ecfdf5 100%);
+    box-shadow: 0 8px 22px -6px rgba(154, 52, 18, 0.24);
+  }
+  .vip-congrats-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .vip-score-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 8px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 900;
+    background: rgba(245, 158, 11, 0.16);
+    color: #92400e;
+  }
+  .is-tier-2 .vip-score-tag {
+    background: rgba(71, 85, 105, 0.14);
+    color: #1e293b;
+  }
+  .is-tier-3 .vip-score-tag {
+    background: rgba(154, 52, 18, 0.14);
+    color: #7c2d12;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vip-card-shell, .vip-card-shell::before, .tbs-titanium-card.vip-card-inner::after,
+    .tbs-avatar-ring.vip-avatar-ring, .tbs-avatar-ring.vip-avatar-ring::before,
+    .vip-crown-icon, .vip-sparkle {
+      animation: none !important;
+    }
+  }
+
+   
   @media (max-width: 640px) {
     .tbs-stage {
       border-radius: 22px;
@@ -1842,7 +2322,7 @@
   }
 
   function escProfile(str) {
-    return String(str || '').replace(/[&<>"']/g, m => ({
+    return String(str === null || str === undefined ? '' : str).replace(/[&<>"']/g, m => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
   }
@@ -2048,6 +2528,8 @@
     
     
     const empCode = String(emp.msnv || '').trim().toUpperCase();
+    const vip = (typeof getEmployeeVipInfo === 'function') ? getEmployeeVipInfo(empCode) : null;
+
     const myItems = (AppState.improvements || []).filter(i => String(i.msnv || '').trim().toUpperCase() === empCode);
     const myCount = myItems.length;
     const myReviewed = myItems.filter(i => i.status === 'REVIEWED').length;
@@ -2098,79 +2580,96 @@
             </div>
           </div>
 
+          <!-- DẢI CHÚC MỪNG & TRI ÂN (CHỈ HIỆN KHI ĐẠT TOP 1 / 2 / 3) -->
+          ${renderVipCongratsBanner(vip)}
+
           <!-- BENTO GRID CHÍNH 12 CỘT -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
 
-            <!-- CỘT TRÁI (5/12): THẺ TITANIUM DIGITAL SMART CARD + VIDEO -->
+            <!-- CỘT TRÁI (5/12): THẺ TITANIUM DIGITAL SMART CARD (+ VIỀN VIP NẾU TOP 1/2/3) + VIDEO -->
             <div class="lg:col-span-5 space-y-4 sm:space-y-5 tbs-reveal tbs-delay-1">
-              <div class="tbs-titanium-card rounded-[28px] text-white p-5 sm:p-6 border border-emerald-500/25">
-                <div class="absolute inset-0 tbs-grid-mesh pointer-events-none"></div>
+              <div class="${vip ? `vip-card-shell ${vip.tierClass}` : ''}">
+                <div class="tbs-titanium-card ${vip ? 'vip-card-inner' : 'rounded-[28px] border border-emerald-500/25'} text-white p-5 sm:p-6">
+                  <div class="absolute inset-0 tbs-grid-mesh pointer-events-none"></div>
 
-                <!-- Header thẻ + Chip NFC -->
-                <div class="relative z-10 flex items-center justify-between mb-5">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-white text-tbs-primary font-black text-xs flex items-center justify-center shadow-lg ring-2 ring-white/25">
-                      TBS
+                  <!-- Header thẻ + Chip NFC -->
+                  <div class="relative z-10 flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-10 h-10 rounded-xl bg-white text-tbs-primary font-black text-xs flex items-center justify-center shadow-lg ring-2 ring-white/25">
+                        TBS
+                      </div>
+                      <div>
+                        <div class="font-black text-xs tracking-widest uppercase">TBS NMLX</div>
+                        <div class="text-[10px] text-emerald-200/90 font-medium">Thẻ Nhân Sự Điện Tử</div>
+                      </div>
                     </div>
-                    <div>
-                      <div class="font-black text-xs tracking-widest uppercase">TBS NMLX</div>
-                      <div class="text-[10px] text-emerald-200/90 font-medium">Thẻ Nhân Sự Điện Tử</div>
-                    </div>
-                  </div>
 
-                  <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 bg-lime-400/20 border border-lime-300/40 text-lime-200 text-[10px] font-extrabold px-2.5 py-1 rounded-full tracking-wide backdrop-blur-sm">
-                      <span class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse"></span> ĐÃ XÁC THỰC
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Chip Smart Card + Sóng NFC -->
-                <div class="relative z-10 flex items-center justify-between px-1 mb-2 opacity-80">
-                  <div class="w-9 h-7 rounded-md bg-gradient-to-br from-amber-200 via-yellow-400 to-amber-600 border border-amber-100/60 shadow-inner flex items-center justify-center">
-                    <i class="fa-solid fa-microchip text-amber-950/60 text-xs"></i>
-                  </div>
-                  <i class="fa-solid fa-wifi rotate-90 text-emerald-200/70 text-sm"></i>
-                </div>
-
-                <!-- Avatar viền xoay Neon + Họ Tên + MSNV -->
-                <div class="relative z-10 flex flex-col items-center text-center mb-6">
-                  <div class="tbs-avatar-ring w-24 h-24 sm:w-28 sm:h-28 mb-3.5">
-                    <div class="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#0a4a2e] to-[#042215] flex items-center justify-center text-3xl sm:text-4xl font-black text-white shadow-inner">
-                      ${monogram}
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center gap-1.5 bg-lime-400/20 border border-lime-300/40 text-lime-200 text-[10px] font-extrabold px-2.5 py-1 rounded-full tracking-wide backdrop-blur-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-lime-300 animate-pulse"></span> ĐÃ XÁC THỰC
+                      </span>
                     </div>
                   </div>
 
-                  <h2 class="text-xl sm:text-[22px] font-black tracking-wide uppercase leading-snug drop-shadow-sm">
-                    ${safeName}
-                  </h2>
-
-                  <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                    <button type="button" onclick="copyMyMsnv('${safeMsnv}')" title="Chạm để sao chép MSNV"
-                      class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest transition shadow-sm">
-                      <i class="fa-solid fa-id-badge text-lime-300"></i> ${safeMsnv}
-                      <i class="fa-regular fa-copy text-[10px] opacity-80 ml-0.5"></i>
-                    </button>
-
-                    <span class="inline-flex items-center gap-1.5 bg-emerald-400/20 border border-emerald-300/35 text-emerald-100 px-3 py-1.5 rounded-full text-[10px] font-extrabold tracking-wide">
-                      <span class="w-1.5 h-1.5 rounded-full bg-lime-300"></span> ${safeStatus}
-                    </span>
+                  <!-- Chip Smart Card + Sóng NFC -->
+                  <div class="relative z-10 flex items-center justify-between px-1 mb-2 opacity-80">
+                    <div class="w-9 h-7 rounded-md bg-gradient-to-br from-amber-200 via-yellow-400 to-amber-600 border border-amber-100/60 shadow-inner flex items-center justify-center">
+                      <i class="fa-solid fa-microchip text-amber-950/60 text-xs"></i>
+                    </div>
+                    <i class="fa-solid fa-wifi rotate-90 text-emerald-200/70 text-sm"></i>
                   </div>
-                </div>
 
-                <!-- KPI Thành tích Kaizen -->
-                <div class="relative z-10 grid grid-cols-3 gap-1.5 bg-black/30 backdrop-blur-md border border-white/15 rounded-2xl p-3 text-center">
-                  <div class="py-0.5">
-                    <div class="text-xl font-black text-white leading-none">${myCount}</div>
-                    <div class="text-[10px] text-emerald-200/85 font-semibold mt-1">Sáng kiến</div>
+                  <!-- Avatar viền xoay Neon / VIP + Vương miện / Cúp + Họ Tên + MSNV -->
+                  <div class="relative z-10 flex flex-col items-center text-center mb-6">
+                    <div class="${vip ? 'vip-avatar-wrap' : 'mb-3.5'}">
+                      ${vip ? `${getVipCrownSvg(vip.rank)}<span class="vip-sparkle vip-sparkle-l">✦</span><span class="vip-sparkle vip-sparkle-r">✦</span>` : ''}
+                      <div class="tbs-avatar-ring ${vip ? 'vip-avatar-ring' : ''} w-24 h-24 sm:w-28 sm:h-28">
+                        <div class="relative z-10 w-full h-full rounded-full bg-gradient-to-b from-[#0a4a2e] to-[#042215] flex items-center justify-center text-3xl sm:text-4xl font-black ${vip ? 'vip-avatar-letter' : 'text-white'} shadow-inner">
+                          ${monogram}
+                        </div>
+                      </div>
+                    </div>
+
+                    <h2 class="text-xl sm:text-[22px] font-black tracking-wide uppercase leading-snug drop-shadow-sm">
+                      ${safeName}
+                    </h2>
+
+                    ${vip ? `
+                      <div class="mt-2">
+                        <span class="vip-rank-pill">
+                          <span>${vip.rank === 1 ? '👑' : (vip.rank === 2 ? '🥈' : '🥉')}</span>
+                          <span>${escProfile(vip.label)}</span>
+                        </span>
+                      </div>
+                    ` : ''}
+
+                    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                      <button type="button" onclick="copyMyMsnv('${safeMsnv}')" title="Chạm để sao chép MSNV"
+                        class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-full text-xs font-black tracking-widest transition shadow-sm">
+                        <i class="fa-solid fa-id-badge text-lime-300"></i> ${safeMsnv}
+                        <i class="fa-regular fa-copy text-[10px] opacity-80 ml-0.5"></i>
+                      </button>
+
+                      <span class="inline-flex items-center gap-1.5 bg-emerald-400/20 border border-emerald-300/35 text-emerald-100 px-3 py-1.5 rounded-full text-[10px] font-extrabold tracking-wide">
+                        <span class="w-1.5 h-1.5 rounded-full bg-lime-300"></span> ${safeStatus}
+                      </span>
+                    </div>
                   </div>
-                  <div class="py-0.5 border-x border-white/15">
-                    <div class="text-xl font-black text-lime-300 leading-none">${myReviewed}</div>
-                    <div class="text-[10px] text-emerald-200/85 font-semibold mt-1">Đã duyệt</div>
-                  </div>
-                  <div class="py-0.5">
-                    <div class="text-xl font-black text-amber-300 leading-none">${shortVal}</div>
-                    <div class="text-[10px] text-emerald-200/85 font-semibold mt-1">Hiệu quả</div>
+
+                  <!-- KPI Thành tích Kaizen -->
+                  <div class="relative z-10 grid grid-cols-3 gap-1.5 bg-black/30 backdrop-blur-md border ${vip ? 'vip-kpi-box' : 'border-white/15'} rounded-2xl p-3 text-center">
+                    <div class="py-0.5">
+                      <div class="text-xl font-black text-white leading-none">${myCount}</div>
+                      <div class="text-[10px] text-emerald-200/85 font-semibold mt-1">Sáng kiến</div>
+                    </div>
+                    <div class="py-0.5 border-x border-white/15">
+                      <div class="text-xl font-black text-lime-300 leading-none">${myReviewed}</div>
+                      <div class="text-[10px] text-emerald-200/85 font-semibold mt-1">Đã duyệt</div>
+                    </div>
+                    <div class="py-0.5">
+                      <div class="text-xl font-black text-amber-300 leading-none">${shortVal}</div>
+                      <div class="text-[10px] text-emerald-200/85 font-semibold mt-1">Hiệu quả</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3002,11 +3501,139 @@
       </div>
     `;
   }
+
+  
+
+  
+
+  function getEmployeeVipInfo(msnv) {
+    const cleanMsnv = String(msnv || '').trim().toUpperCase();
+    if (!cleanMsnv) return null;
+
+    const items = (typeof AppState !== 'undefined' && Array.isArray(AppState.improvements))
+      ? AppState.improvements
+      : [];
+    if (!items.length || typeof buildScoreRankMap !== 'function') return null;
+
+    const rankMap = buildScoreRankMap(items);
+    let bestRank = 999;
+    let bestItem = null;
+
+    items.forEach(item => {
+      if (String(item.msnv || '').trim().toUpperCase() !== cleanMsnv) return;
+      const r = rankMap[item.id];
+      if (r && r < bestRank) {
+        bestRank = r;
+        bestItem = item;
+      }
+    });
+
+    if (bestRank > 3 || !bestItem) return null;
+
+    const meta = {
+      1: {
+        rank: 1,
+        tierClass: 'vip-tier-1',
+        label: 'TOP 1 · QUÁN QUÂN',
+        shortTitle: 'Giải Nhất',
+        message: 'Xin chúc mừng Nhà Vô Địch! Cảm ơn những đóng góp sáng kiến xuất sắc của bạn cho NMLX — hãy tiếp tục giữ vững phong độ đỉnh cao nhé!'
+      },
+      2: {
+        rank: 2,
+        tierClass: 'vip-tier-2',
+        label: 'TOP 2 · Á QUÂN',
+        shortTitle: 'Giải Nhì',
+        message: 'Xin chúc mừng Á Quân! Cảm ơn đóng góp đầy giá trị của bạn — chỉ còn một bước nữa thôi là chạm tay tới ngôi vương Top 1!'
+      },
+      3: {
+        rank: 3,
+        tierClass: 'vip-tier-3',
+        label: 'TOP 3 · XUẤT SẮC',
+        shortTitle: 'Giải Ba',
+        message: 'Xin chúc mừng Top 3 xuất sắc! Cảm ơn sáng kiến tuyệt vời của bạn — hãy duy trì tinh thần cải tiến để bứt phá thêm nữa nhé!'
+      }
+    };
+
+    return Object.assign({}, meta[bestRank], {
+      bestTitle: bestItem.title || '',
+      bestScore: Number(bestItem.expert_score || 0)
+    });
+  }
+
+  
+
+  function getVipCrownSvg(rank) {
+    if (rank === 1) {
+      return `<svg class="vip-crown-icon" viewBox="0 0 64 44" aria-hidden="true">
+        <defs>
+          <linearGradient id="vipGoldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff8b0"/>
+            <stop offset="50%" stop-color="#f5b700"/>
+            <stop offset="100%" stop-color="#b4690e"/>
+          </linearGradient>
+        </defs>
+        <path d="M6 34L2 12l16 10 14-18 14 18 16-10-4 22H6z" fill="url(#vipGoldGrad)" stroke="#7a4400" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="6" y="34" width="52" height="7" rx="3" fill="url(#vipGoldGrad)" stroke="#7a4400" stroke-width="1.8"/>
+        <circle cx="32" cy="18" r="3.4" fill="#ef4444"/>
+        <circle cx="17" cy="26" r="2.4" fill="#38bdf8"/>
+        <circle cx="47" cy="26" r="2.4" fill="#38bdf8"/>
+      </svg>`;
+    }
+    const gradId = rank === 2 ? 'vipSilverGrad' : 'vipBronzeGrad';
+    const stops = rank === 2
+      ? ['#ffffff', '#cbd5e1', '#64748b']
+      : ['#f8d8c0', '#cd7f32', '#7c2d12'];
+    const stroke = rank === 2 ? '#334155' : '#5c2508';
+    return `<svg class="vip-crown-icon" viewBox="0 0 48 44" aria-hidden="true">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${stops[0]}"/>
+          <stop offset="52%" stop-color="${stops[1]}"/>
+          <stop offset="100%" stop-color="${stops[2]}"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 6h24v12c0 7-5 12-12 12s-12-5-12-12V6z" fill="url(#${gradId})" stroke="${stroke}" stroke-width="2.2"/>
+      <path d="M12 10H6c0 6 2 10 7 11M36 10h6c0 6-2 10-7 11" fill="none" stroke="${stops[1]}" stroke-width="3" stroke-linecap="round"/>
+      <rect x="20" y="30" width="8" height="7" fill="${stroke}"/>
+      <rect x="14" y="36" width="20" height="5" rx="2" fill="url(#${gradId})" stroke="${stroke}" stroke-width="1.6"/>
+    </svg>`;
+  }
+
+  
+
+  function renderVipCongratsBanner(vip) {
+    if (!vip) return '';
+    const icon = vip.rank === 1 ? '👑' : (vip.rank === 2 ? '🥈' : '🥉');
+    const titleHtml = vip.bestTitle
+      ? ` <span class="opacity-80">· “${escProfile(vip.bestTitle)}”</span>`
+      : '';
+    return `
+      <div class="vip-congrats-banner is-tier-${vip.rank} tbs-reveal">
+        <div class="vip-congrats-icon">${icon}</div>
+        <div class="min-w-0 flex-1 text-xs leading-relaxed text-slate-800">
+          <div class="font-black text-slate-900 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span>${escProfile(vip.label)} · ${escProfile(vip.shortTitle)}</span>
+            ${vip.bestScore ? `<span class="vip-score-tag">${escProfile(vip.bestScore)} điểm</span>` : ''}
+          </div>
+          <div class="mt-0.5">${escProfile(vip.message)}${titleHtml}</div>
+        </div>
+      </div>
+    `;
+  }
 </script>  <script>
   
 
   const KAIZEN_VND_PER_SEC = 12.5;
+  const ORG_BLOCK_ORDER = ['VP NM', 'PX CẮT', 'PX MAY 1', 'PX MAY 2'];
   const ScoringState = { status: 'PENDING', dept: '', search: '', activeId: '', userPickedStatus: false };
+  const OrgNavState = {
+    dept: '',
+    line: '',
+    team: '',
+    syncedToDropdown: true,
+    openDepts: new Set(),
+    openLines: new Set() 
+  };
 
   window.addEventListener('DOMContentLoaded', initApp);
 
@@ -3104,6 +3731,165 @@
     };
   }
 
+  
+  function normOrgKey(val) {
+    return String(val === null || val === undefined ? '' : val)
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toUpperCase();
+  }
+
+  function compareDeptOrder(a, b) {
+    const ka = normOrgKey(a);
+    const kb = normOrgKey(b);
+    const ia = ORG_BLOCK_ORDER.findIndex(name => normOrgKey(name) === ka);
+    const ib = ORG_BLOCK_ORDER.findIndex(name => normOrgKey(name) === kb);
+    const rankA = ia === -1 ? 999 : ia;
+    const rankB = ib === -1 ? 999 : ib;
+    if (rankA !== rankB) return rankA - rankB;
+    return String(a || '').localeCompare(String(b || ''), 'vi');
+  }
+
+  function getOrgBlockIcon(deptName) {
+    const k = normOrgKey(deptName);
+    if (k.includes('VP NM') || k.includes('VP ĐH')) return 'fa-building';
+    if (k.includes('CẮT')) return 'fa-scissors';
+    if (k.includes('MAY 1')) return 'fa-industry';
+    if (k.includes('MAY 2')) return 'fa-layer-group';
+    return 'fa-sitemap';
+  }
+
+  function buildOrgNavTree() {
+    const deptMap = new Map();
+    const orgSource = (Array.isArray(AppState.orgList) && AppState.orgList.length)
+      ? AppState.orgList
+      : (AppState.improvements || []);
+
+    const ensureNode = (dept, line, team) => {
+      const cleanDept = String(dept || '').trim().replace(/\s+/g, ' ');
+      const dKey = normOrgKey(cleanDept);
+      if (!dKey) return;
+      if (!deptMap.has(dKey)) {
+        deptMap.set(dKey, { key: dKey, name: cleanDept, count: 0, lines: new Map() });
+      }
+      const dNode = deptMap.get(dKey);
+
+      const cleanLine = String(line || '').trim().replace(/\s+/g, ' ');
+      const lKey = normOrgKey(cleanLine);
+      if (!lKey) return;
+      if (!dNode.lines.has(lKey)) {
+        dNode.lines.set(lKey, { key: lKey, name: cleanLine, count: 0, teams: new Map() });
+      }
+      const lNode = dNode.lines.get(lKey);
+
+      const cleanTeam = String(team || '').trim().replace(/\s+/g, ' ');
+      const tKey = normOrgKey(cleanTeam);
+      if (!tKey) return;
+      if (!lNode.teams.has(tKey)) {
+        lNode.teams.set(tKey, { key: tKey, name: cleanTeam, count: 0 });
+      }
+    };
+
+    
+    orgSource.forEach(r => ensureNode(r.department, r.line, r.team));
+
+    
+    const items = AppState.improvements || [];
+    items.forEach(it => {
+      const dKey = normOrgKey(it.department);
+      if (!dKey) return;
+      const dNode = deptMap.get(dKey);
+      if (!dNode) return;
+      dNode.count++;
+
+      const lKey = normOrgKey(it.line);
+      const lNode = lKey ? dNode.lines.get(lKey) : null;
+      if (!lNode) return;
+      lNode.count++;
+
+      const tKey = normOrgKey(it.team);
+      const tNode = tKey ? lNode.teams.get(tKey) : null;
+      if (tNode) tNode.count++;
+    });
+
+    const ordered = Array.from(deptMap.values()).sort((a, b) => compareDeptOrder(a.name, b.name));
+    return { ordered, totalCount: items.length };
+  }
+
+  function matchesOrgFilter(item) {
+    if (!item) return false;
+    if (OrgNavState.dept && normOrgKey(item.department) !== normOrgKey(OrgNavState.dept)) return false;
+    if (OrgNavState.line && normOrgKey(item.line) !== normOrgKey(OrgNavState.line)) return false;
+    if (OrgNavState.team && normOrgKey(item.team) !== normOrgKey(OrgNavState.team)) return false;
+    return true;
+  }
+
+  function syncFilterDeptDropdown(dept) {
+    const fd = document.getElementById('filterDept');
+    if (!fd) return false;
+    if (!dept) {
+      fd.value = '';
+      return true;
+    }
+    const target = normOrgKey(dept);
+    for (let i = 0; i < fd.options.length; i++) {
+      if (normOrgKey(fd.options[i].value) === target) {
+        fd.value = fd.options[i].value;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function resetOrgFilter() {
+    OrgNavState.dept = '';
+    OrgNavState.line = '';
+    OrgNavState.team = '';
+    OrgNavState.syncedToDropdown = syncFilterDeptDropdown('');
+    renderSidebarDepts();
+    switchTab('library');
+    renderLibrary({ fromSidebar: true });
+  }
+
+  function renderActiveOrgFilterBar(matchCount) {
+    const grid = document.getElementById('libraryGrid');
+    if (!grid || !grid.parentElement) return;
+
+    let bar = document.getElementById('orgActiveFilterBar');
+    if (!OrgNavState.dept && !OrgNavState.line && !OrgNavState.team) {
+      if (bar) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+      }
+      return;
+    }
+
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'orgActiveFilterBar';
+      grid.parentElement.insertBefore(bar, grid);
+    }
+
+    const rawParts = [OrgNavState.dept, OrgNavState.line, OrgNavState.team].filter(Boolean);
+    const parts = rawParts.filter((p, idx) => idx === 0 || normOrgKey(p) !== normOrgKey(rawParts[idx - 1]));
+    const trailHtml = parts.map((p, idx) => `
+      <span class="${idx === parts.length - 1 ? 'font-black text-tbs-primary bg-white border border-emerald-200 px-2 py-0.5 rounded-md shadow-sm' : 'font-semibold text-emerald-900'}">${escapeUiHtml(p)}</span>
+    `).join(`<i class="fa-solid fa-chevron-right text-[9px] text-emerald-500 mx-1"></i>`);
+
+    bar.className = 'mb-3 bg-emerald-50/90 border border-emerald-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs';
+    bar.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1 min-w-0">
+        <span class="text-emerald-700 font-bold mr-1"><i class="fa-solid fa-filter mr-1"></i>Đang lọc:</span>
+        ${trailHtml}
+        <span class="ml-1.5 text-[11px] font-bold text-slate-500">(${matchCount} sáng kiến)</span>
+      </div>
+      <button type="button" onclick="resetOrgFilter()"
+        class="shrink-0 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 border border-slate-200 font-bold text-[11px] px-2.5 py-1 rounded-lg transition">
+        <i class="fa-solid fa-xmark mr-1"></i>Bỏ lọc
+      </button>
+    `;
+  }
+
   async function initApp() {
     updateAuthUI();
     showLoader(true, 'Đang khởi tạo hệ thống...');
@@ -3120,7 +3906,7 @@
       populateOrgDropdowns();
       populateCategoryDropdowns();
       renderSidebarDepts();
-      renderLibrary();
+      renderLibrary({ fromSidebar: true });
       renderTopTeams();
       loadBannerNotice();
     } catch (e) {
@@ -3255,7 +4041,8 @@
 
   
   function populateOrgDropdowns() {
-    const depts = [...new Set(AppState.orgList.map(x => x.department))];
+    const depts = [...new Set(AppState.orgList.map(x => String(x.department || '').trim()).filter(Boolean))]
+      .sort(compareDeptOrder);
     const fill = (id, placeholder) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -3279,40 +4066,263 @@
     }
   }
 
+  
+  function bindSidebarDeptEvents(el) {
+    if (el.dataset.orgBound === '1') return;
+    el.dataset.orgBound = '1';
+
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-org-level]');
+      if (!btn) return;
+
+      const level = btn.dataset.orgLevel;
+      const toggleOnly = btn.dataset.toggleOnly === '1';
+      const dept = btn.dataset.dept || '';
+      const line = btn.dataset.line || '';
+      const team = btn.dataset.team || '';
+      const dKey = normOrgKey(dept);
+      const lKey = `${dKey}||${normOrgKey(line)}`;
+
+      if (level === 'all') {
+        resetOrgFilter();
+        return;
+      }
+
+      if (level === 'dept') {
+        const isOpen = OrgNavState.openDepts.has(dKey);
+        const isActive = normOrgKey(OrgNavState.dept) === dKey && !OrgNavState.line && !OrgNavState.team;
+
+        if (toggleOnly) {
+          if (isOpen) OrgNavState.openDepts.delete(dKey);
+          else OrgNavState.openDepts.add(dKey);
+          renderSidebarDepts();
+          return;
+        }
+
+        if (isOpen && isActive) OrgNavState.openDepts.delete(dKey);
+        else OrgNavState.openDepts.add(dKey);
+
+        OrgNavState.dept = dept;
+        OrgNavState.line = '';
+        OrgNavState.team = '';
+        OrgNavState.syncedToDropdown = syncFilterDeptDropdown(dept);
+      } else if (level === 'line') {
+        const hasKids = btn.dataset.hasKids === '1';
+        const isOpen = OrgNavState.openLines.has(lKey);
+        const isActive = normOrgKey(OrgNavState.dept) === dKey &&
+          normOrgKey(OrgNavState.line) === normOrgKey(line) &&
+          !OrgNavState.team;
+
+        if (toggleOnly && hasKids) {
+          if (isOpen) OrgNavState.openLines.delete(lKey);
+          else OrgNavState.openLines.add(lKey);
+          renderSidebarDepts();
+          return;
+        }
+
+        OrgNavState.openDepts.add(dKey);
+        if (hasKids) {
+          if (isOpen && isActive) OrgNavState.openLines.delete(lKey);
+          else OrgNavState.openLines.add(lKey);
+        }
+
+        OrgNavState.dept = dept;
+        OrgNavState.line = line;
+        OrgNavState.team = '';
+        OrgNavState.syncedToDropdown = syncFilterDeptDropdown(dept);
+      } else if (level === 'team') {
+        OrgNavState.openDepts.add(dKey);
+        OrgNavState.openLines.add(lKey);
+        OrgNavState.dept = dept;
+        OrgNavState.line = line;
+        OrgNavState.team = team;
+        OrgNavState.syncedToDropdown = syncFilterDeptDropdown(dept);
+      }
+
+      renderSidebarDepts();
+      switchTab('library');
+      renderLibrary({ fromSidebar: true });
+    });
+  }
+
   function renderSidebarDepts() {
-    const depts = [...new Set(AppState.orgList.map(x => x.department))];
     const el = document.getElementById('sidebarDeptList');
     if (!el) return;
-    el.innerHTML = depts.map(d => {
-      const count = AppState.improvements.filter(i => i.department === d).length;
-      return `<button data-dept="${escapeUiHtml(d)}" onclick="quickFilterDept(this.dataset.dept)" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-tbs-primary/80 text-emerald-100 text-xs transition">
-        <span><i class="fa-solid fa-layer-group mr-1.5 text-tbs-accent"></i>${escapeUiHtml(d)}</span>
-        <span class="bg-tbs-primary px-1.5 py-0.5 rounded-full text-[10px] font-bold">${count}</span>
-      </button>`;
-    }).join('');
+    bindSidebarDeptEvents(el);
+
+    const { ordered, totalCount } = buildOrgNavTree();
+    const isAllActive = !OrgNavState.dept && !OrgNavState.line && !OrgNavState.team;
+
+    const badgeHtml = (cnt, active) => `
+      <span class="shrink-0 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${
+        active
+          ? 'bg-lime-300 text-[#06321F]'
+          : (cnt > 0 ? 'bg-tbs-primary text-white' : 'bg-white/10 text-emerald-200/55')
+      }">${cnt}</span>
+    `;
+
+    const teamItemHtml = (escDept, escLine, dKey, lKey, tNode) => {
+      const isTeamActive = normOrgKey(OrgNavState.dept) === dKey &&
+        normOrgKey(OrgNavState.line) === lKey &&
+        normOrgKey(OrgNavState.team) === tNode.key;
+      const escTeam = escapeUiHtml(tNode.name);
+      return `
+        <button type="button" data-org-level="team"
+          data-dept="${escDept}" data-line="${escLine}" data-team="${escTeam}"
+          class="w-full flex items-center justify-between gap-1.5 px-2 py-1 rounded-md text-left text-[11px] transition ${
+            isTeamActive
+              ? 'bg-lime-300 text-[#06321F] font-extrabold shadow-sm'
+              : 'text-emerald-100/75 hover:bg-white/10 hover:text-white font-medium'
+          }">
+          <span class="flex items-center gap-1.5 min-w-0">
+            <span class="w-1 h-1 rounded-full shrink-0 ${isTeamActive ? 'bg-[#06321F]' : 'bg-lime-400/70'}"></span>
+            <span class="truncate">${escTeam}</span>
+          </span>
+          ${badgeHtml(tNode.count, isTeamActive)}
+        </button>
+      `;
+    };
+
+    let html = `
+      <button type="button" data-org-level="all"
+        class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 mb-1 rounded-lg text-xs font-bold transition ${
+          isAllActive ? 'bg-tbs-primary text-white shadow-sm' : 'text-emerald-100/90 hover:bg-tbs-primary/70'
+        }">
+        <span class="flex items-center gap-2 min-w-0 truncate">
+          <i class="fa-solid fa-border-all text-[11px] w-3.5 text-center text-tbs-accent"></i>
+          <span class="truncate">Tất cả sáng kiến</span>
+        </span>
+        ${badgeHtml(totalCount, isAllActive)}
+      </button>
+    `;
+
+    ordered.forEach(dNode => {
+      const isDeptOpen = OrgNavState.openDepts.has(dNode.key);
+      const isDeptActive = normOrgKey(OrgNavState.dept) === dNode.key && !OrgNavState.line && !OrgNavState.team;
+      const lines = Array.from(dNode.lines.values());
+      const escDept = escapeUiHtml(dNode.name);
+
+      
+      const isFlatDept = lines.length === 1 && lines[0].key === dNode.key && lines[0].teams.size > 0;
+
+      html += `<div class="mb-0.5">`;
+      html += `
+        <div class="flex items-center gap-0.5 rounded-lg transition ${
+          isDeptActive ? 'bg-tbs-primary text-white shadow-sm' : 'text-emerald-50 hover:bg-tbs-primary/70'
+        }">
+          <button type="button" data-org-level="dept" data-toggle-only="1" data-dept="${escDept}"
+            aria-expanded="${isDeptOpen}" aria-label="Mở hoặc đóng ${escDept}"
+            class="w-6 h-7 flex items-center justify-center shrink-0 text-emerald-200/80 hover:text-white ${lines.length ? '' : 'invisible'}">
+            <i class="fa-solid fa-chevron-right text-[9px] transition-transform duration-200 ${isDeptOpen ? 'rotate-90' : ''}"></i>
+          </button>
+          <button type="button" data-org-level="dept" data-dept="${escDept}"
+            class="flex-1 min-w-0 flex items-center justify-between gap-2 pr-2 py-1.5 text-left text-xs font-extrabold">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <i class="fa-solid ${getOrgBlockIcon(dNode.name)} text-[11px] w-3.5 text-center ${isDeptActive ? 'text-lime-200' : 'text-tbs-accent'}"></i>
+              <span class="truncate">${escDept}</span>
+            </span>
+            ${badgeHtml(dNode.count, isDeptActive)}
+          </button>
+        </div>
+      `;
+
+      if (isFlatDept) {
+        const flatLine = lines[0];
+        const escLine = escapeUiHtml(flatLine.name);
+        html += `<div class="${isDeptOpen ? '' : 'hidden'} pl-2.5 ml-2.5 border-l border-emerald-400/25 space-y-0.5 pt-0.5 pb-1">`;
+        Array.from(flatLine.teams.values()).forEach(tNode => {
+          html += teamItemHtml(escDept, escLine, dNode.key, flatLine.key, tNode);
+        });
+        html += `</div>`;
+      } else if (lines.length) {
+        html += `<div class="${isDeptOpen ? '' : 'hidden'} pl-2.5 ml-2.5 border-l border-emerald-400/25 space-y-0.5 pt-0.5 pb-1">`;
+
+        lines.forEach(lNode => {
+          const lineKeyFull = `${dNode.key}||${lNode.key}`;
+          const teams = Array.from(lNode.teams.values());
+          const onlySelfTeam = teams.length === 1 && teams[0].key === lNode.key;
+          const hasKids = teams.length > 0 && !onlySelfTeam;
+
+          const isLineOpen = hasKids && OrgNavState.openLines.has(lineKeyFull);
+          const isLineActive = normOrgKey(OrgNavState.dept) === dNode.key &&
+            normOrgKey(OrgNavState.line) === lNode.key &&
+            !OrgNavState.team;
+          const escLine = escapeUiHtml(lNode.name);
+
+          html += `<div>`;
+          html += `
+            <div class="flex items-center gap-0.5 rounded-md transition ${
+              isLineActive ? 'bg-lime-400/25 text-lime-200' : 'text-emerald-100/85 hover:bg-white/10 hover:text-white'
+            }">
+              <button type="button" data-org-level="line" data-toggle-only="1" data-has-kids="${hasKids ? '1' : '0'}"
+                data-dept="${escDept}" data-line="${escLine}"
+                aria-expanded="${isLineOpen}" aria-label="Mở hoặc đóng ${escLine}"
+                class="w-5 h-6 flex items-center justify-center shrink-0 text-emerald-300/75 hover:text-white ${hasKids ? '' : 'invisible'}">
+                <i class="fa-solid fa-chevron-right text-[8px] transition-transform duration-200 ${isLineOpen ? 'rotate-90' : ''}"></i>
+              </button>
+              <button type="button" data-org-level="line" data-has-kids="${hasKids ? '1' : '0'}"
+                data-dept="${escDept}" data-line="${escLine}"
+                class="flex-1 min-w-0 flex items-center justify-between gap-1.5 pr-2 py-1 text-left text-[11px] font-bold">
+                <span class="truncate">${escLine}</span>
+                ${badgeHtml(lNode.count, isLineActive)}
+              </button>
+            </div>
+          `;
+
+          if (hasKids) {
+            html += `<div class="${isLineOpen ? '' : 'hidden'} pl-2.5 ml-2 border-l border-emerald-400/20 space-y-0.5 pt-0.5 pb-0.5">`;
+            teams.forEach(tNode => {
+              html += teamItemHtml(escDept, escLine, dNode.key, lNode.key, tNode);
+            });
+            html += `</div>`;
+          }
+          html += `</div>`;
+        });
+
+        html += `</div>`;
+      }
+      html += `</div>`;
+    });
+
+    el.innerHTML = html;
   }
 
   function quickFilterDept(dept) {
+    OrgNavState.dept = String(dept || '').trim();
+    OrgNavState.line = '';
+    OrgNavState.team = '';
+    if (OrgNavState.dept) OrgNavState.openDepts.add(normOrgKey(OrgNavState.dept));
+    OrgNavState.syncedToDropdown = syncFilterDeptDropdown(OrgNavState.dept);
+    renderSidebarDepts();
     switchTab('library');
-    document.getElementById('filterDept').value = dept;
-    renderLibrary();
+    renderLibrary({ fromSidebar: true });
   }
 
   function onDeptChange() {
-    const dept = document.getElementById('formDept').value;
-    const lines = [...new Set(AppState.orgList.filter(o => o.department === dept).map(o => o.line))];
+    const deptKey = normOrgKey(document.getElementById('formDept').value);
     const lineEl = document.getElementById('formLine');
+    const teamEl = document.getElementById('formTeam');
+
     lineEl.innerHTML = '<option value="">-- Chọn Line / Cụm --</option>';
+    teamEl.innerHTML = '<option value="">-- Chọn Tổ sản xuất --</option>';
+    if (!deptKey) return;
+
+    const lines = [...new Set(AppState.orgList.filter(o => normOrgKey(o.department) === deptKey).map(o => o.line))];
     lines.forEach(l => lineEl.innerHTML += `<option value="${escapeUiHtml(l)}">${escapeUiHtml(l)}</option>`);
-    document.getElementById('formTeam').innerHTML = '<option value="">-- Chọn Tổ sản xuất --</option>';
+    if (lines.length === 1) {
+      lineEl.value = lines[0];
+      onLineChange();
+    }
   }
 
   function onLineChange() {
-    const dept = document.getElementById('formDept').value;
-    const line = document.getElementById('formLine').value;
-    const teams = [...new Set(AppState.orgList.filter(o => o.department === dept && o.line === line).map(o => o.team))];
+    const deptKey = normOrgKey(document.getElementById('formDept').value);
+    const lineKey = normOrgKey(document.getElementById('formLine').value);
     const teamEl = document.getElementById('formTeam');
     teamEl.innerHTML = '<option value="">-- Chọn Tổ sản xuất --</option>';
+    if (!deptKey || !lineKey) return;
+
+    const teams = [...new Set(AppState.orgList.filter(o => normOrgKey(o.department) === deptKey && normOrgKey(o.line) === lineKey).map(o => o.team))];
     teams.forEach(t => teamEl.innerHTML += `<option value="${escapeUiHtml(t)}">${escapeUiHtml(t)}</option>`);
   }
 
@@ -3355,26 +4365,39 @@
   }
 
   
-  function renderLibrary() {
+  function renderLibrary(opts) {
+    const fromSidebar = !!(opts && opts.fromSidebar);
     const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-    const dept = document.getElementById('filterDept').value;
+    const filterDeptEl = document.getElementById('filterDept');
+    const dept = filterDeptEl ? filterDeptEl.value : '';
     const cat = document.getElementById('filterCategory').value;
     const status = document.getElementById('filterStatus').value;
 
+    
+    if (!fromSidebar && OrgNavState.syncedToDropdown && normOrgKey(dept) !== normOrgKey(OrgNavState.dept)) {
+      OrgNavState.dept = dept;
+      OrgNavState.line = '';
+      OrgNavState.team = '';
+      if (dept) OrgNavState.openDepts.add(normOrgKey(dept));
+      renderSidebarDepts();
+    }
+
     const filtered = AppState.improvements.filter(item => {
+      if (!matchesOrgFilter(item)) return false;
       const matchQ = !q ||
         String(item.title).toLowerCase().includes(q) ||
         String(item.full_name).toLowerCase().includes(q) ||
         String(item.msnv).toLowerCase().includes(q) ||
         String(item.team).toLowerCase().includes(q);
-      const matchD = !dept || item.department === dept;
       const matchC = !cat || item.category_id === cat;
       const matchS = !status || item.status === status;
-      return matchQ && matchD && matchC && matchS;
+      return matchQ && matchC && matchS;
     });
 
     const countEl = document.getElementById('libCountBadge');
     if (countEl) countEl.innerText = `${filtered.length} / ${AppState.improvements.length}`;
+
+    renderActiveOrgFilterBar(filtered.length);
 
     const grid = document.getElementById('libraryGrid');
     if (!filtered.length) {
@@ -3421,7 +4444,7 @@
       const res = await API.getImprovements({});
       AppState.improvements = res.data || [];
       renderSidebarDepts();
-      renderLibrary();
+      renderLibrary({ fromSidebar: true });
       renderTopTeams();
       const scoringSec = document.getElementById('tab-scoring');
       if (scoringSec && !scoringSec.classList.contains('hidden')) {
@@ -3443,16 +4466,32 @@
   async function handleFormSubmit(e) {
     e.preventDefault();
     const btn = document.getElementById('btnSubmit');
+    const f = e.target;
+    const deptVal = String(f.department.value || '').trim();
+    const lineVal = String(f.line.value || '').trim();
+    const teamVal = String(f.team.value || '').trim();
+
+    if (Array.isArray(AppState.orgList) && AppState.orgList.length) {
+      const validOrg = AppState.orgList.some(o =>
+        normOrgKey(o.department) === normOrgKey(deptVal) &&
+        normOrgKey(o.line) === normOrgKey(lineVal) &&
+        normOrgKey(o.team) === normOrgKey(teamVal)
+      );
+      if (!validOrg) {
+        showToast('Phòng ban / Line / Tổ chưa hợp lệ theo cơ cấu mới. Vui lòng chọn lại.', 'error');
+        return;
+      }
+    }
+
     btn.disabled = true;
     showLoader(true, 'Đang gửi sáng kiến & tải ảnh...');
 
-    const f = e.target;
     const payload = {
       msnv: f.msnv.value.trim(),
       full_name: f.full_name.value.trim(),
-      department: f.department.value,
-      line: f.line.value,
-      team: f.team.value,
+      department: deptVal,
+      line: lineVal,
+      team: teamVal,
       category_id: f.category_id.value,
       title: f.title.value.trim(),
       problem_before: f.problem_before.value.trim(),
@@ -3712,7 +4751,7 @@
     const depts = [...new Set([
       ...AppState.orgList.map(o => o.department),
       ...allItems.map(i => i.department)
-    ].filter(Boolean))];
+    ].filter(Boolean))].sort(compareDeptOrder);
 
     const deptOptions = `<option value="">Tất cả Phòng ban / PX</option>` +
       depts.map(d => `<option value="${escapeUiHtml(d)}" ${ScoringState.dept === d ? 'selected' : ''}>${escapeUiHtml(d)}</option>`).join('');
@@ -4208,12 +5247,12 @@
       box.innerHTML = `<div class="col-span-full text-slate-400 text-[11px]">Chưa có dữ liệu thi đua Tổ.</div>`;
       return;
     }
-    const medals = ['👑', '🥈', '🥉'];
+    const medals = ['🏆', '🥈', '🥉'];
     box.innerHTML = top3.map((t, idx) => {
       const cls = typeof tbsRankClass === 'function' ? tbsRankClass(idx + 1) : 'bg-tbs-soft/50 border border-emerald-100 rounded-lg';
       return `
       <div class="${cls} px-2.5 py-2 flex items-center gap-2">
-        <span class="text-base ${idx === 0 ? 'tbs-crown' : ''}">${medals[idx]}</span>
+        <span class="text-base">${medals[idx]}</span>
         <div class="min-w-0">
           <div class="font-black text-slate-900 truncate">${escapeUiHtml(t.name)}</div>
           <div class="text-[10px] text-slate-600 truncate">${escapeUiHtml(t.dept)} · <strong class="text-tbs-primary">${t.count} sáng kiến</strong></div>
