@@ -1052,7 +1052,7 @@
 }
 
 
-</style>  <!-- TBS_BUILD: 2026-12-23 09:07:31 -->
+</style>  <!-- TBS_BUILD: 2026-12-25 09:02:13 -->
 </head>
 <body>
   <div id="toastContainer"></div>
@@ -3644,6 +3644,51 @@
   }
 
   
+  function normalizeRole(rawRole) {
+    const r = String(rawRole === null || rawRole === undefined ? '' : rawRole).trim().toUpperCase();
+    if (r === 'ADMIN') return 'ADMIN';
+    if (r === 'BGK') return 'BGK';
+    return 'USER';
+  }
+
+  function getNormalizedRole() {
+    if (!AppState || !AppState.token || !AppState.user) return 'PUBLIC';
+    return normalizeRole(AppState.user.role);
+  }
+
+  function isLoggedInUser() {
+    return getNormalizedRole() !== 'PUBLIC';
+  }
+
+  function canAccessScoring() {
+    const role = getNormalizedRole();
+    return role === 'BGK' || role === 'ADMIN';
+  }
+
+  function isAdminUser() {
+    return getNormalizedRole() === 'ADMIN';
+  }
+
+  function canAccessTab(tabId) {
+    const tab = String(tabId || '').trim().toLowerCase();
+    if (tab === 'scoring') return canAccessScoring();
+    if (tab === 'dashboard' || tab === 'orgadmin' || tab === 'feedback-admin') return isAdminUser();
+    return true;
+  }
+
+  
+
+  function applyExpertBoxGuard(sourceTab) {
+    const expertBox = document.getElementById('expertEvalBox');
+    if (!expertBox) return false;
+    const src = String(sourceTab || '').trim().toLowerCase();
+    const allow = canAccessScoring() && src === 'scoring';
+    expertBox.classList.toggle('hidden', !allow);
+    expertBox.style.display = allow ? '' : 'none';
+    return allow;
+  }
+
+  
 
   function isCalcByTime(item) {
     if (!item) return true;
@@ -3891,6 +3936,12 @@
   }
 
   async function initApp() {
+    if (AppState.user && typeof AppState.user === 'object') {
+      AppState.user = Object.assign({}, AppState.user, {
+        role: normalizeRole(AppState.user.role)
+      });
+    }
+    AppState.modalSourceTab = '';
     updateAuthUI();
     showLoader(true, 'Đang khởi tạo hệ thống...');
     try {
@@ -3912,54 +3963,68 @@
     } catch (e) {
       showToast(e.message, 'error');
     } finally {
-      const isStaff = !!(AppState.user && AppState.token);
-      switchTab(isStaff ? 'library' : 'profile');
+      switchTab(isLoggedInUser() ? 'library' : 'profile');
       showLoader(false);
     }
   }
 
   function switchTab(tab) {
-    const isStaff = !!(AppState.user && AppState.token);
-    const isAdmin = isStaff && AppState.user.role === 'ADMIN';
+    let targetTab = String(tab || '').trim().toLowerCase() || 'profile';
+    const isLoggedIn = isLoggedInUser();
+    const isStaff = canAccessScoring();
+    const isAdmin = isAdminUser();
     const emp = typeof getLinkedEmployee === 'function' ? getLinkedEmployee() : null;
 
-    if (!emp && !isStaff && tab !== 'profile') {
-      tab = 'profile';
-    }
-
-    if (tab === 'scoring' && !isStaff) {
-      showToast('Khu vực Chấm điểm chỉ dành cho BGK / Admin.', 'error');
-      openLoginModal();
+    if (targetTab === 'scoring' && !isStaff) {
+      showToast(
+        isLoggedIn
+          ? 'Khu vực Chấm điểm & Quy đổi tiền chỉ dành cho BGK / Admin.'
+          : 'Vui lòng đăng nhập tài khoản BGK / Admin để vào Chấm điểm.',
+        'error'
+      );
+      if (!isLoggedIn) openLoginModal();
       return;
     }
 
-    if ((tab === 'dashboard' || tab === 'orgadmin') && !isAdmin) {
-      showToast('Khu vực này chỉ dành cho Admin. Vui lòng đăng nhập tài khoản Admin.', 'error');
-      openLoginModal();
+    if ((targetTab === 'dashboard' || targetTab === 'orgadmin' || targetTab === 'feedback-admin') && !isAdmin) {
+      showToast(
+        isLoggedIn
+          ? 'Khu vực này chỉ dành cho Admin. Tài khoản của bạn không có quyền truy cập.'
+          : 'Vui lòng đăng nhập tài khoản Admin để truy cập khu vực này.',
+        'error'
+      );
+      if (!isLoggedIn) openLoginModal();
       return;
     }
 
-    ['profile', 'library', 'register', 'ranking', 'scoring', 'dashboard', 'orgadmin'].forEach(t => {
+    if (!emp && !isLoggedIn && targetTab !== 'profile' && targetTab !== 'feedback') {
+      targetTab = 'profile';
+    }
+
+    ['profile', 'library', 'register', 'ranking', 'scoring', 'dashboard', 'orgadmin', 'feedback'].forEach(t => {
       const tabEl = document.getElementById('tab-' + t);
       const navEl = document.getElementById('nav-' + t);
       if (tabEl) tabEl.classList.add('hidden');
       if (navEl) navEl.classList.remove('active-nav');
     });
 
-    const activeTab = document.getElementById('tab-' + tab);
-    const activeNav = document.getElementById('nav-' + tab);
+    const activeTab = document.getElementById('tab-' + targetTab);
+    const activeNav = document.getElementById('nav-' + targetTab);
     if (activeTab) activeTab.classList.remove('hidden');
     if (activeNav) activeNav.classList.add('active-nav');
 
-    const sidebar = document.querySelector('aside');
-    if (sidebar) sidebar.classList.toggle('hidden', tab === 'profile' && !isStaff);
+    AppState.currentTab = targetTab;
+    applyExpertBoxGuard(AppState.modalSourceTab || '');
 
-    if (tab === 'profile' && typeof renderProfileTab === 'function') renderProfileTab();
-    if (tab === 'scoring') renderScoringTab();
-    if (tab === 'dashboard' && typeof loadDashboard === 'function') loadDashboard();
-    if (tab === 'ranking' && typeof renderRanking === 'function') renderRanking();
-    if (tab === 'orgadmin' && typeof renderOrgAdmin === 'function') renderOrgAdmin();
-    if (tab === 'register' && typeof prefillRegisterFromEmployee === 'function') prefillRegisterFromEmployee();
+    const sidebar = document.querySelector('aside');
+    if (sidebar) sidebar.classList.toggle('hidden', targetTab === 'profile' && !isLoggedIn);
+
+    if (targetTab === 'profile' && typeof renderProfileTab === 'function') renderProfileTab();
+    if (targetTab === 'scoring') renderScoringTab();
+    if (targetTab === 'dashboard' && typeof loadDashboard === 'function') loadDashboard();
+    if (targetTab === 'ranking' && typeof renderRanking === 'function') renderRanking();
+    if (targetTab === 'orgadmin' && typeof renderOrgAdmin === 'function') renderOrgAdmin();
+    if (targetTab === 'register' && typeof prefillRegisterFromEmployee === 'function') prefillRegisterFromEmployee();
   }
 
   
@@ -3967,34 +4032,57 @@
     const userBadge = document.getElementById('authUserBadge');
     const loginBtn = document.getElementById('btnOpenLogin');
     const logoutBtn = document.getElementById('btnLogout');
-    const expertBox = document.getElementById('expertEvalBox');
     const navScoring = document.getElementById('nav-scoring');
     const navDashboard = document.getElementById('nav-dashboard');
     const navOrg = document.getElementById('nav-orgadmin');
     const btnEditBanner = document.getElementById('btnEditBanner');
-    const isStaff = !!(AppState.user && AppState.token);
-    const isAdmin = isStaff && AppState.user.role === 'ADMIN';
 
-    if (isStaff) {
-      userBadge.innerHTML = `<i class="fa-solid fa-user-shield text-tbs-accent mr-1"></i>${escapeUiHtml(AppState.user.full_name)} <span class="text-[10px] opacity-80">(${escapeUiHtml(AppState.user.role)})</span>`;
-      loginBtn.classList.add('hidden');
-      logoutBtn.classList.remove('hidden');
-      if (expertBox) expertBox.classList.remove('hidden');
+    const role = getNormalizedRole();
+    const isLoggedIn = role !== 'PUBLIC';
+    const isStaff = role === 'BGK' || role === 'ADMIN';
+    const isAdmin = role === 'ADMIN';
+
+    if (isLoggedIn) {
+      const iconCls = isAdmin
+        ? 'fa-solid fa-user-shield text-tbs-accent mr-1'
+        : (isStaff ? 'fa-solid fa-gavel text-tbs-accent mr-1' : 'fa-solid fa-hard-hat text-tbs-accent mr-1');
+      const displayName = AppState.user.full_name || AppState.user.msnv || 'Nhân viên';
+      if (userBadge) {
+        userBadge.innerHTML = `<i class="${iconCls}"></i>${escapeUiHtml(displayName)} <span class="text-[10px] opacity-80">(${escapeUiHtml(role)})</span>`;
+      }
+      if (loginBtn) loginBtn.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
     } else {
-      userBadge.innerHTML = `<i class="fa-solid fa-hard-hat mr-1"></i>Công nhân (Public)`;
-      loginBtn.classList.remove('hidden');
-      logoutBtn.classList.add('hidden');
-      if (expertBox) expertBox.classList.add('hidden');
+      if (userBadge) {
+        userBadge.innerHTML = `<i class="fa-solid fa-hard-hat mr-1"></i>Công nhân (Public)`;
+      }
+      if (loginBtn) loginBtn.classList.remove('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
     }
+
+    
+    applyExpertBoxGuard(AppState.modalSourceTab || '');
 
     if (navScoring) navScoring.classList.toggle('hidden', !isStaff);
     if (navDashboard) navDashboard.classList.toggle('hidden', !isAdmin);
     if (navOrg) navOrg.classList.toggle('hidden', !isAdmin);
     if (btnEditBanner) btnEditBanner.classList.toggle('hidden', !isAdmin);
 
+    if (typeof syncFeedbackNav === 'function') syncFeedbackNav();
+
     const navEl = document.querySelector('aside nav');
     if (navEl && window.innerWidth <= 767) {
-      navEl.style.gridTemplateColumns = isAdmin ? 'repeat(7, 1fr)' : (isStaff ? 'repeat(5, 1fr)' : 'repeat(4, 1fr)');
+      const visibleCount = Array.from(navEl.children).filter(
+        el => !el.classList.contains('hidden') && el.style.display !== 'none'
+      ).length;
+      const cols = visibleCount > 0 ? visibleCount : (isAdmin ? 8 : (isStaff ? 5 : 4));
+      navEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    }
+
+    if (AppState.currentTab && !canAccessTab(AppState.currentTab)) {
+      const safeTab = isLoggedIn ? 'library' : 'profile';
+      AppState.currentTab = safeTab;
+      switchTab(safeTab);
     }
   }
 
@@ -4013,14 +4101,17 @@
     try {
       const res = await API.login(msnv, pin);
       AppState.token = res.data.token;
-      AppState.user = res.data.user;
+      AppState.user = Object.assign({}, res.data.user, {
+        role: normalizeRole(res.data.user && res.data.user.role)
+      });
       localStorage.setItem('tbs_session_token', AppState.token);
       localStorage.setItem('tbs_user_info', JSON.stringify(AppState.user));
+      AppState.modalSourceTab = '';
       updateAuthUI();
       closeLoginModal();
       showToast(res.message, 'success');
       document.getElementById('loginForm').reset();
-      switchTab('scoring');
+      switchTab(canAccessScoring() ? 'scoring' : 'library');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -4032,11 +4123,15 @@
     try { await API.logout(); } catch (e) {}
     AppState.token = '';
     AppState.user = null;
+    AppState.modalSourceTab = '';
+    AppState.currentTab = 'profile';
+    ScoringState.activeId = '';
+    ScoringState.userPickedStatus = false;
     localStorage.removeItem('tbs_session_token');
     localStorage.removeItem('tbs_user_info');
     updateAuthUI();
     switchTab('profile');
-    showToast('Đã đăng xuất khỏi chế độ Admin/BGK.', 'info');
+    showToast('Đã đăng xuất khỏi tài khoản.', 'info');
   }
 
   
@@ -4417,7 +4512,7 @@
           ? `<span class="bg-slate-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">Lưu trữ</span>`
           : `<span class="bg-amber-400 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded">Chờ đánh giá</span>`);
       return `
-      <article data-id="${escapeUiHtml(item.id)}" onclick="openDetail(this.dataset.id)" class="bg-white rounded-xl shadow-sm border border-emerald-100 hover:shadow-md hover:border-tbs-primary transition cursor-pointer overflow-hidden flex flex-col">
+      <article data-id="${escapeUiHtml(item.id)}" onclick="openDetail(this.dataset.id, 'library')" class="bg-white rounded-xl shadow-sm border border-emerald-100 hover:shadow-md hover:border-tbs-primary transition cursor-pointer overflow-hidden flex flex-col">
         <div class="h-36 bg-tbs-soft relative flex items-center justify-center">
           ${imgUrl ? `<img src="${escapeUiHtml(imgUrl)}" data-raw="${escapeUiHtml(rawImg)}" onerror="handleDriveImgError(this)" referrerpolicy="no-referrer" class="w-full h-full object-cover" loading="lazy">` : `<i class="fa-solid fa-image text-3xl text-emerald-200"></i>`}
           <span class="absolute top-2 left-2 bg-tbs-primary text-white text-[10px] font-bold px-2 py-0.5 rounded">${escapeUiHtml(getCategoryName(item.category_id))}</span>
@@ -4447,7 +4542,7 @@
       renderLibrary({ fromSidebar: true });
       renderTopTeams();
       const scoringSec = document.getElementById('tab-scoring');
-      if (scoringSec && !scoringSec.classList.contains('hidden')) {
+      if (scoringSec && !scoringSec.classList.contains('hidden') && canAccessScoring()) {
         renderScoringTab();
       }
       const rankSec = document.getElementById('tab-ranking');
@@ -4520,10 +4615,15 @@
   }
 
   
-  function openDetail(id) {
+  function openDetail(id, sourceTab) {
     const item = AppState.improvements.find(x => x.id === id);
     if (!item) return;
     AppState.activeId = id;
+
+    const rawSource = (sourceTab !== undefined && sourceTab !== null && sourceTab !== '')
+      ? sourceTab
+      : (AppState.currentTab || '');
+    AppState.modalSourceTab = String(rawSource).trim().toLowerCase();
 
     const useCi = isCalcByTime(item);
     const saved = Math.max(0, Number(((Number(item.time_before_sec) || 0) - (Number(item.time_after_sec) || 0)).toFixed(2)));
@@ -4551,6 +4651,9 @@
       const img = document.getElementById(imgId);
       const empty = document.getElementById(emptyId);
       if (!img) return;
+      const errNote = wrap ? wrap.querySelector('.tbs-img-err-note') : null;
+      if (errNote) errNote.classList.add('hidden');
+
       if (rawUrl) {
         const displayUrl = getDriveImgUrl(rawUrl, 900);
         img.dataset.raw = rawUrl;
@@ -4571,22 +4674,25 @@
     setupModalImg(item.before_img_url, 'm-img-before-wrap', 'm-img-before', 'm-img-before-empty');
     setupModalImg(item.after_img_url, 'm-img-after-wrap', 'm-img-after', 'm-img-after-empty');
 
-    const scoreEl = document.getElementById('m-expert-score');
-    const statusEl = document.getElementById('m-expert-status');
-    const chkEl = document.getElementById('m-calc-by-time');
-    const tBeforeEl = document.getElementById('m-time-before');
-    const tAfterEl = document.getElementById('m-time-after');
-    const manualEl = document.getElementById('m-manual-value');
-    const noteEl = document.getElementById('m-expert-note');
+    const allowEval = applyExpertBoxGuard(AppState.modalSourceTab);
+    if (allowEval) {
+      const scoreEl = document.getElementById('m-expert-score');
+      const statusEl = document.getElementById('m-expert-status');
+      const chkEl = document.getElementById('m-calc-by-time');
+      const tBeforeEl = document.getElementById('m-time-before');
+      const tAfterEl = document.getElementById('m-time-after');
+      const manualEl = document.getElementById('m-manual-value');
+      const noteEl = document.getElementById('m-expert-note');
 
-    if (scoreEl) scoreEl.value = item.status === 'PENDING' && !item.expert_score ? '' : (item.expert_score ?? '');
-    if (statusEl) statusEl.value = item.status === 'PENDING' ? 'REVIEWED' : item.status;
-    if (chkEl) chkEl.checked = useCi;
-    if (tBeforeEl) tBeforeEl.value = item.time_before_sec || 0;
-    if (tAfterEl) tAfterEl.value = item.time_after_sec || 0;
-    if (manualEl) manualEl.value = Math.round(Number(item.estimated_value) || 0);
-    if (noteEl) noteEl.value = item.evaluator_note || '';
-    toggleModalCalcMode();
+      if (scoreEl) scoreEl.value = item.status === 'PENDING' && !item.expert_score ? '' : (item.expert_score ?? '');
+      if (statusEl) statusEl.value = item.status === 'PENDING' ? 'REVIEWED' : item.status;
+      if (chkEl) chkEl.checked = useCi;
+      if (tBeforeEl) tBeforeEl.value = item.time_before_sec || 0;
+      if (tAfterEl) tAfterEl.value = item.time_after_sec || 0;
+      if (manualEl) manualEl.value = Math.round(Number(item.estimated_value) || 0);
+      if (noteEl) noteEl.value = item.evaluator_note || '';
+      toggleModalCalcMode();
+    }
 
     document.getElementById('detailModal').classList.remove('hidden');
   }
@@ -4641,6 +4747,8 @@
 
   function closeDetailModal() {
     document.getElementById('detailModal').classList.add('hidden');
+    AppState.modalSourceTab = '';
+    applyExpertBoxGuard('');
   }
 
   async function submitVote() {
@@ -4659,6 +4767,15 @@
   }
 
   async function submitExpertEval() {
+    if (!canAccessScoring()) {
+      showToast('Chỉ BGK hoặc ADMIN mới có quyền chấm điểm & quy đổi tiền.', 'error');
+      return;
+    }
+    if (String(AppState.modalSourceTab || '').toLowerCase() !== 'scoring') {
+      showToast('Không chấm trực tiếp tại Xếp hạng / Thư viện. Vui lòng vào tab Chấm điểm.', 'error');
+      return;
+    }
+
     const btn = document.getElementById('btnSaveModalEval');
     const scoreRaw = document.getElementById('m-expert-score').value;
     const score = Number(scoreRaw);
@@ -4734,8 +4851,8 @@
     const sec = document.getElementById('tab-scoring');
     if (!sec) return;
 
-    if (!AppState.user || !AppState.token) {
-      sec.innerHTML = `<div class="bg-white border rounded-2xl p-6 text-center text-sm text-slate-600">Vui lòng đăng nhập tài khoản BGK hoặc Admin để sử dụng chức năng Chấm điểm.</div>`;
+    if (!canAccessScoring()) {
+      sec.innerHTML = `<div class="bg-white border border-rose-200 rounded-2xl p-6 text-center text-sm text-rose-700 font-semibold">Bạn không có quyền truy cập khu vực Chấm điểm &amp; Quy đổi tiền (chỉ dành cho BGK / ADMIN).</div>`;
       return;
     }
 
@@ -4850,6 +4967,11 @@
   function renderScoringList() {
     const box = document.getElementById('scoringListPanel');
     if (!box) return;
+    if (!canAccessScoring()) {
+      box.innerHTML = '';
+      return;
+    }
+
     const list = getFilteredScoringItems();
     const rankMap = buildScoreRankMap(AppState.improvements || []);
 
@@ -4961,6 +5083,11 @@
   function renderScoringEditor() {
     const box = document.getElementById('scoringEditorPanel');
     if (!box) return;
+    if (!canAccessScoring()) {
+      box.innerHTML = '';
+      return;
+    }
+
     const item = (AppState.improvements || []).find(i => i.id === ScoringState.activeId);
 
     if (!item) {
@@ -5165,6 +5292,10 @@
 
   async function submitScoringTabForm(e) {
     e.preventDefault();
+    if (!canAccessScoring()) {
+      showToast('Chỉ BGK hoặc ADMIN mới có quyền lưu điểm.', 'error');
+      return;
+    }
     if (!ScoringState.activeId) return;
 
     const btn = document.getElementById('scSubmitBtn');
@@ -5217,6 +5348,10 @@
   }
 
   async function editBannerNotice() {
+    if (!isAdminUser()) {
+      showToast('Chỉ Quản trị viên (ADMIN) mới có quyền sửa thông báo.', 'error');
+      return;
+    }
     const cur = document.getElementById('bannerNoticeText').innerText;
     const next = prompt('Nhập nội dung Thông báo nóng / Góc tin tức (hiển thị đầu trang):', cur);
     if (next === null) return;
@@ -5727,42 +5862,174 @@
 </script>  <script>
   
 
+  let _orgSubmitting = false;
+
+  function orgEscHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) {
+    return orgEscHtml(str);
+  }
+
+  function orgCleanId(val) {
+    const s = String(val === null || val === undefined ? '' : val)
+      .replace(/[\u00A0\u200B-\u200D\uFEFF]/g, ' ')
+      .trim();
+    const low = s.toLowerCase();
+    if (!s || low === 'undefined' || low === 'null') return '';
+    return s;
+  }
+
+  function orgExtractRawId(item) {
+    if (!item || typeof item !== 'object') return '';
+    if (item.org_id !== undefined) return item.org_id;
+    if (item.orgId !== undefined) return item.orgId;
+    if (item.id !== undefined) return item.id;
+    return '';
+  }
+
+  function bindOrgAdminEvents(container) {
+    if (!container || container.dataset.orgBound === '1') return;
+    container.dataset.orgBound = '1';
+
+    container.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-org-action]');
+      if (!btn || !container.contains(btn)) return;
+
+      const action = btn.dataset.orgAction;
+      if (action === 'prefill') {
+        prefillOrgForm(btn.dataset.dept || '', btn.dataset.line || '');
+      } else if (action === 'edit') {
+        const cleanId = orgCleanId(btn.dataset.orgId);
+        if (!cleanId) {
+          showToast(
+            'Đơn vị "' + (btn.dataset.dept || '') + ' / ' + (btn.dataset.line || '') + ' / ' + (btn.dataset.team || '') +
+            '" chưa có mã org_id hợp lệ (hiện tại: "' + (btn.dataset.rawId || '') +
+            '"). Hãy chạy fixAndInspectMasterOrg() trong Apps Script rồi tải lại trang.',
+            'error'
+          );
+          return;
+        }
+        openEditOrgModal(cleanId, btn.dataset.dept || '', btn.dataset.line || '', btn.dataset.team || '');
+      } else if (action === 'delete') {
+        const cleanId = orgCleanId(btn.dataset.orgId);
+        if (!cleanId) {
+          showToast(
+            'Đơn vị "' + (btn.dataset.dept || '') + ' / ' + (btn.dataset.line || '') + ' / ' + (btn.dataset.team || '') +
+            '" chưa có mã org_id hợp lệ (hiện tại: "' + (btn.dataset.rawId || '') +
+            '"). Hãy chạy fixAndInspectMasterOrg() trong Apps Script rồi tải lại trang.',
+            'error'
+          );
+          return;
+        }
+        confirmDeleteOrg(cleanId, btn.dataset.team || '');
+      } else if (action === 'close-edit') {
+        const modal = document.getElementById('editOrgModal');
+        if (modal) modal.classList.add('hidden');
+      } else if (action === 'backdrop-close' && e.target === btn) {
+        btn.classList.add('hidden');
+      }
+    });
+
+    container.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'orgAddForm') {
+        handleAddOrg(e);
+      } else if (e.target && e.target.id === 'editOrgForm') {
+        handleUpdateOrg(e);
+      }
+    });
+  }
+
   function renderOrgAdmin() {
     const container = document.getElementById('tab-orgadmin');
     if (!container) return;
 
-    const tree = {};
-    AppState.orgList.forEach(item => {
-      if (!tree[item.department]) tree[item.department] = {};
-      if (!tree[item.department][item.line]) tree[item.department][item.line] = [];
-      tree[item.department][item.line].push(item);
+    bindOrgAdminEvents(container);
+
+    const list = (typeof AppState !== 'undefined' && Array.isArray(AppState.orgList))
+      ? AppState.orgList
+      : [];
+
+    const tree = Object.create(null);
+    let missingIdCount = 0;
+
+    list.forEach(item => {
+      const dept = String((item && item.department) || '').trim();
+      const line = String((item && item.line) || '').trim();
+      if (!tree[dept]) tree[dept] = Object.create(null);
+      if (!tree[dept][line]) tree[dept][line] = [];
+      tree[dept][line].push(item);
+      if (!orgCleanId(orgExtractRawId(item))) missingIdCount++;
     });
+
+    const missingBannerHtml = missingIdCount > 0 ? `
+      <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-3 mb-4 text-xs leading-relaxed">
+        <strong><i class="fa-solid fa-triangle-exclamation mr-1"></i>Phát hiện ${missingIdCount} đơn vị thiếu mã <code>org_id</code> hợp lệ</strong>
+        (do ô trống trên Sheet <code>MASTER_ORG</code>, sai tên cột hàng 1 hoặc cache cũ).
+        Hãy chạy hàm <code>fixAndInspectMasterOrg()</code> trong Apps Script rồi tải lại trang để tự bù mã và làm mới cache.
+      </div>
+    ` : '';
 
     const treeHtml = Object.keys(tree).sort().map(dept => {
       const lines = tree[dept];
       const linesHtml = Object.keys(lines).sort().map(line => {
         const teams = lines[line];
-        const teamsHtml = teams.map(t => `
-          <div class="flex items-center justify-between bg-white border border-emerald-100 rounded-lg px-3 py-2 text-sm">
-            <span class="font-medium text-slate-700"><i class="fa-solid fa-users text-tbs-accent mr-2 text-xs"></i>${t.team}</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="openEditOrgModal('${t.org_id}', '${escapeAttr(t.department)}', '${escapeAttr(t.line)}', '${escapeAttr(t.team)}')" class="text-blue-600 hover:bg-blue-50 px-2 py-1 rounded text-xs font-bold" title="Sửa">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button onclick="confirmDeleteOrg('${t.org_id}', '${escapeAttr(t.team)}')" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold" title="Xóa">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+        const teamsHtml = teams.map(t => {
+          const rawId = orgExtractRawId(t);
+          const cleanId = orgCleanId(rawId);
+          const teamText = String((t && t.team) || '').trim();
+          const lineText = String((t && t.line) || line).trim();
+          const deptText = String((t && t.department) || dept).trim();
+
+          return `
+            <div class="flex items-center justify-between bg-white border ${cleanId ? 'border-emerald-100' : 'border-amber-300 bg-amber-50/40'} rounded-lg px-3 py-2 text-sm gap-2">
+              <span class="font-medium text-slate-700 min-w-0 truncate">
+                <i class="fa-solid fa-users text-tbs-accent mr-2 text-xs"></i>${orgEscHtml(teamText)}
+                ${cleanId ? '' : '<span class="ml-1.5 inline-block text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Thiếu mã</span>'}
+              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button"
+                  data-org-action="edit"
+                  data-org-id="${orgEscHtml(cleanId)}"
+                  data-raw-id="${orgEscHtml(rawId)}"
+                  data-dept="${orgEscHtml(deptText)}"
+                  data-line="${orgEscHtml(lineText)}"
+                  data-team="${orgEscHtml(teamText)}"
+                  class="text-blue-600 hover:bg-blue-50 px-2 py-1 rounded text-xs font-bold" title="Sửa">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button type="button"
+                  data-org-action="delete"
+                  data-org-id="${orgEscHtml(cleanId)}"
+                  data-raw-id="${orgEscHtml(rawId)}"
+                  data-dept="${orgEscHtml(deptText)}"
+                  data-line="${orgEscHtml(lineText)}"
+                  data-team="${orgEscHtml(teamText)}"
+                  class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold" title="Xóa">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         return `
           <div class="bg-tbs-soft/60 rounded-xl p-3 border border-emerald-100">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-2 gap-2">
               <div class="text-xs font-bold text-tbs-primary uppercase tracking-wide">
-                <i class="fa-solid fa-diagram-project mr-1.5"></i>${line}
+                <i class="fa-solid fa-diagram-project mr-1.5"></i>${orgEscHtml(line)}
               </div>
-              <button onclick="prefillOrgForm('${escapeAttr(dept)}', '${escapeAttr(line)}')" class="text-[11px] text-tbs-primary hover:underline font-bold">
+              <button type="button"
+                data-org-action="prefill"
+                data-dept="${orgEscHtml(dept)}"
+                data-line="${orgEscHtml(line)}"
+                class="text-[11px] text-tbs-primary hover:underline font-bold shrink-0">
                 + Thêm tổ vào Line này
               </button>
             </div>
@@ -5773,9 +6040,13 @@
 
       return `
         <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden mb-4">
-          <div class="bg-tbs-primary text-white px-4 py-3 flex items-center justify-between">
-            <div class="font-bold text-sm"><i class="fa-solid fa-building mr-2 text-tbs-accent"></i>${dept}</div>
-            <button onclick="prefillOrgForm('${escapeAttr(dept)}', '')" class="bg-tbs-accent text-tbs-dark text-[11px] font-bold px-2.5 py-1 rounded-lg hover:brightness-95">
+          <div class="bg-tbs-primary text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="font-bold text-sm"><i class="fa-solid fa-building mr-2 text-tbs-accent"></i>${orgEscHtml(dept)}</div>
+            <button type="button"
+              data-org-action="prefill"
+              data-dept="${orgEscHtml(dept)}"
+              data-line=""
+              class="bg-tbs-accent text-tbs-dark text-[11px] font-bold px-2.5 py-1 rounded-lg hover:brightness-95 shrink-0">
               + Thêm Line / Tổ
             </button>
           </div>
@@ -5783,6 +6054,8 @@
         </div>
       `;
     }).join('');
+
+    const uniqueDepts = [...new Set(list.map(x => String((x && x.department) || '').trim()).filter(Boolean))];
 
     container.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -5792,30 +6065,32 @@
         </div>
       </div>
 
-      <form id="orgAddForm" onsubmit="handleAddOrg(event)" class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-100 mb-5">
+      ${missingBannerHtml}
+
+      <form id="orgAddForm" class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-100 mb-5">
         <div class="text-xs font-bold text-tbs-primary uppercase mb-3"><i class="fa-solid fa-circle-plus text-tbs-accent mr-1"></i>Thêm mới Phòng ban / Line / Tổ</div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <input id="orgNewDept" list="dlDepts" required placeholder="Phòng ban / PX (VD: PX May)" class="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-tbs-primary">
           <input id="orgNewLine" required placeholder="Line / Cụm (VD: Line 3)" class="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-tbs-primary">
           <input id="orgNewTeam" required placeholder="Tổ sản xuất (VD: Tổ May 3A)" class="border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-tbs-primary">
-          <button type="submit" class="bg-tbs-primary hover:bg-tbs-light text-white font-bold rounded-lg px-4 py-2 text-sm transition">
+          <button type="submit" id="orgAddSubmitBtn" class="bg-tbs-primary hover:bg-tbs-light text-white font-bold rounded-lg px-4 py-2 text-sm transition disabled:opacity-60">
             <i class="fa-solid fa-plus mr-1"></i> Thêm ngay
           </button>
         </div>
         <datalist id="dlDepts">
-          ${[...new Set(AppState.orgList.map(x => x.department))].map(d => `<option value="${escapeAttr(d)}">`).join('')}
+          ${uniqueDepts.map(d => `<option value="${orgEscHtml(d)}">`).join('')}
         </datalist>
       </form>
 
       <div>${treeHtml || '<div class="text-center py-8 text-slate-400">Chưa có dữ liệu cơ cấu tổ chức.</div>'}</div>
 
-      <div id="editOrgModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div id="editOrgModal" data-org-action="backdrop-close" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
           <div class="bg-tbs-primary text-white p-4 flex justify-between items-center">
             <h3 class="font-bold text-sm">Chỉnh sửa đơn vị</h3>
-            <button onclick="document.getElementById('editOrgModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" data-org-action="close-edit" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
           </div>
-          <form onsubmit="handleUpdateOrg(event)" class="p-4 space-y-3">
+          <form id="editOrgForm" class="p-4 space-y-3">
             <input type="hidden" id="editOrgId">
             <div>
               <label class="text-xs font-bold block mb-1">Phòng ban / Phân xưởng</label>
@@ -5829,85 +6104,124 @@
               <label class="text-xs font-bold block mb-1">Tổ sản xuất</label>
               <input id="editOrgTeam" required class="w-full border rounded-lg px-3 py-2 text-sm">
             </div>
-            <button type="submit" class="w-full bg-tbs-primary text-white font-bold py-2 rounded-lg text-sm">Lưu thay đổi</button>
+            <button type="submit" id="editOrgSubmitBtn" class="w-full bg-tbs-primary text-white font-bold py-2 rounded-lg text-sm disabled:opacity-60">Lưu thay đổi</button>
           </form>
         </div>
       </div>
     `;
   }
 
-  function escapeAttr(str) {
-    return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-  }
-
   function prefillOrgForm(dept, line) {
-    document.getElementById('orgNewDept').value = dept;
-    document.getElementById('orgNewLine').value = line;
-    document.getElementById('orgNewTeam').focus();
+    const deptEl = document.getElementById('orgNewDept');
+    const lineEl = document.getElementById('orgNewLine');
+    const teamEl = document.getElementById('orgNewTeam');
+    if (deptEl) deptEl.value = dept || '';
+    if (lineEl) lineEl.value = line || '';
+    if (teamEl) teamEl.focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function reloadOrgAndViews() {
     const bootRes = await API.bootstrap();
-    AppState.orgList = bootRes.data.orgList || [];
-    populateOrgDropdowns();
-    renderSidebarDepts();
+    AppState.orgList = (bootRes && bootRes.data && Array.isArray(bootRes.data.orgList))
+      ? bootRes.data.orgList
+      : [];
+    if (typeof populateOrgDropdowns === 'function') populateOrgDropdowns();
+    if (typeof renderSidebarDepts === 'function') renderSidebarDepts();
     renderOrgAdmin();
   }
 
   async function handleAddOrg(e) {
     e.preventDefault();
+    if (_orgSubmitting) return;
     const dept = document.getElementById('orgNewDept').value.trim();
     const line = document.getElementById('orgNewLine').value.trim();
     const team = document.getElementById('orgNewTeam').value.trim();
+    if (!dept || !line || !team) {
+      showToast('Vui lòng nhập đầy đủ Phòng ban/PX, Line/Cụm và Tổ.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('orgAddSubmitBtn');
+    _orgSubmitting = true;
+    if (btn) btn.disabled = true;
     showLoader(true, 'Đang thêm đơn vị...');
     try {
       const res = await API.addOrg(dept, line, team);
       showToast(res.message, 'success');
       await reloadOrgAndViews();
     } catch (err) {
-      showToast(err.message, 'error');
+      showToast((err && err.message) || 'Không thể thêm đơn vị.', 'error');
     } finally {
+      _orgSubmitting = false;
+      if (btn) btn.disabled = false;
       showLoader(false);
     }
   }
 
   function openEditOrgModal(id, dept, line, team) {
-    document.getElementById('editOrgId').value = id;
-    document.getElementById('editOrgDept').value = dept;
-    document.getElementById('editOrgLine').value = line;
-    document.getElementById('editOrgTeam').value = team;
+    const cleanId = orgCleanId(id);
+    if (!cleanId) {
+      showToast('Mã đơn vị không hợp lệ. Hãy tải lại trang.', 'error');
+      return;
+    }
+    document.getElementById('editOrgId').value = cleanId;
+    document.getElementById('editOrgDept').value = dept || '';
+    document.getElementById('editOrgLine').value = line || '';
+    document.getElementById('editOrgTeam').value = team || '';
     document.getElementById('editOrgModal').classList.remove('hidden');
   }
 
   async function handleUpdateOrg(e) {
     e.preventDefault();
-    const id = document.getElementById('editOrgId').value;
+    if (_orgSubmitting) return;
+    const id = orgCleanId(document.getElementById('editOrgId').value);
     const dept = document.getElementById('editOrgDept').value.trim();
     const line = document.getElementById('editOrgLine').value.trim();
     const team = document.getElementById('editOrgTeam').value.trim();
+    if (!id || !dept || !line || !team) {
+      showToast('Thiếu mã đơn vị hoặc thông tin bắt buộc.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('editOrgSubmitBtn');
+    _orgSubmitting = true;
+    if (btn) btn.disabled = true;
     showLoader(true, 'Đang cập nhật...');
     try {
       const res = await API.updateOrg(id, dept, line, team);
+      const modal = document.getElementById('editOrgModal');
+      if (modal) modal.classList.add('hidden');
       showToast(res.message, 'success');
       await reloadOrgAndViews();
     } catch (err) {
-      showToast(err.message, 'error');
+      showToast((err && err.message) || 'Không thể cập nhật đơn vị.', 'error');
     } finally {
+      _orgSubmitting = false;
+      if (btn) btn.disabled = false;
       showLoader(false);
     }
   }
 
   async function confirmDeleteOrg(id, teamName) {
-    if (!confirm(`Bạn có chắc muốn xóa "${teamName}" khỏi danh sách? (Dữ liệu cải tiến cũ vẫn được giữ nguyên)`)) return;
+    if (_orgSubmitting) return;
+    const cleanId = orgCleanId(id);
+    if (!cleanId) {
+      showToast('Mã đơn vị không hợp lệ (trống hoặc undefined). Hãy chạy fixAndInspectMasterOrg() trong Apps Script rồi tải lại trang.', 'error');
+      return;
+    }
+    if (!confirm('Bạn có chắc muốn xóa "' + teamName + '" khỏi danh sách? (Dữ liệu cải tiến cũ vẫn được giữ nguyên)')) return;
+
+    _orgSubmitting = true;
     showLoader(true, 'Đang xóa...');
     try {
-      const res = await API.deleteOrg(id);
+      const res = await API.deleteOrg(cleanId);
       showToast(res.message, 'success');
       await reloadOrgAndViews();
     } catch (err) {
-      showToast(err.message, 'error');
+      showToast((err && err.message) || 'Không thể xóa đơn vị.', 'error');
     } finally {
+      _orgSubmitting = false;
       showLoader(false);
     }
   }
@@ -6779,6 +7093,14 @@
     const RECENT_KEY = 'tbs_fb_recent_codes_v1';
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+    
+    const ALLOWED_TRANSITIONS = {
+      NEW: ['NEW', 'IN_REVIEW', 'RESOLVED', 'ARCHIVED'],
+      IN_REVIEW: ['IN_REVIEW', 'RESOLVED', 'ARCHIVED'],
+      RESOLVED: ['RESOLVED', 'IN_REVIEW', 'ARCHIVED'],
+      ARCHIVED: ['ARCHIVED', 'IN_REVIEW']
+    };
+
     const fbState = {
       initialized: false,
       bootLoaded: false,
@@ -6803,9 +7125,12 @@
       activeAdminItem: null,
       submitting: false,
       savingReply: false,
+      lookingUp: false,
+      loadingAdmin: false,
       userClearedNamed: false,
       autoLookupDoneMsnv: '',
       msnvDebounceTimer: null,
+      msnvLookupSeq: 0,
       manualWorker: null
     };
 
@@ -6831,6 +7156,11 @@
         .replace(/'/g, '&#39;');
     }
 
+    function fbCleanOrgVal(val) {
+      const s = String(val === null || val === undefined ? '' : val).trim();
+      return s === '-' ? '' : s;
+    }
+
     function fbToast(msg, type) {
       if (typeof showToast === 'function') {
         showToast(msg, type || 'info');
@@ -6845,8 +7175,45 @@
       }
     }
 
+    
     function fbIsAdmin() {
-      return !!(typeof AppState !== 'undefined' && AppState.user && String(AppState.user.role || '').toUpperCase() === 'ADMIN');
+      if (typeof isAdminUser === 'function') {
+        return !!isAdminUser();
+      }
+      const role = (typeof AppState !== 'undefined' && AppState && AppState.user)
+        ? String(AppState.user.role || '').trim().toUpperCase()
+        : '';
+      return role === 'ADMIN';
+    }
+
+    function fbIsAuthError(err) {
+      const code = String(
+        (err && (err.code || (err.error && err.error.code))) || ''
+      ).trim().toUpperCase();
+      return code === 'UNAUTHORIZED' || code === 'FORBIDDEN' || code === 'AUTH_REQUIRED';
+    }
+
+    function fbClearAdminCache() {
+      fbState.adminItems = [];
+      fbState.activeAdminItem = null;
+      fbCloseDetail();
+      if ($('fbKpiTotal')) $('fbKpiTotal').textContent = '0';
+      if ($('fbKpiNew')) $('fbKpiNew').textContent = '0';
+      if ($('fbKpiReview')) $('fbKpiReview').textContent = '0';
+      if ($('fbKpiResolved')) $('fbKpiResolved').textContent = '0';
+      if ($('fbAdminList')) {
+        $('fbAdminList').innerHTML = '<div class="fb-empty">Nhấn <strong>Lọc</strong> để tải danh sách góp ý.</div>';
+      }
+      if ($('fbAdminTabBtn')) {
+        $('fbAdminTabBtn').classList.toggle('fb-hidden', !fbIsAdmin());
+      }
+    }
+
+    function fbHandleAdminDenied(msg) {
+      fbClearAdminCache();
+      if ($('fbAdminTabBtn')) $('fbAdminTabBtn').classList.add('fb-hidden');
+      fbSwitchTab('submit');
+      fbToast(msg || 'Phiên đăng nhập đã hết hạn hoặc bạn không có quyền Quản trị góp ý.', 'error');
     }
 
     function fbFormatDateTime(str) {
@@ -6857,16 +7224,24 @@
     }
 
     function fbStatusBadgeHtml(status, label) {
-      const code = String(status || 'NEW').toLowerCase();
+      const code = String(status || 'NEW').toLowerCase().replace(/[^a-z0-9_]/g, '') || 'new';
       const safeLabel = fbEsc(label || status || 'Mới tiếp nhận');
-      return '<span class="fb-badge fb-badge-' + fbEsc(code) + '">' + safeLabel + '</span>';
+      return '<span class="fb-badge fb-badge-' + code + '">' + safeLabel + '</span>';
     }
 
     function fbModeBadgeHtml(mode) {
-      const isAnon = String(mode || '').toUpperCase() === 'ANONYMOUS';
+      const isAnon = String(mode || '').trim().toUpperCase() === 'ANONYMOUS';
       return isAnon
         ? '<span class="fb-badge fb-badge-anon"><i class="fa-solid fa-user-secret"></i> Ẩn danh</span>'
         : '<span class="fb-badge fb-badge-named"><i class="fa-solid fa-id-card"></i> Có tên &amp; tổ</span>';
+    }
+
+    function fbNormalizeTrackingCode(raw) {
+      let code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (/^GY[A-Z0-9]{6}$/.test(code)) {
+        code = 'GY-' + code.slice(2);
+      }
+      return code;
     }
 
      
@@ -6879,9 +7254,9 @@
 
       const msnv = String(obj.msnv || obj.MSNV || obj.ma_nv || obj.employee_id || obj.emp_code || obj.employeeCode || obj.empId || obj.employeeId || '').trim();
       const fullName = String(obj.full_name || obj.fullName || obj.ho_ten || obj.hoten || obj.name || obj.ten || '').trim();
-      const department = String(obj.department || obj.dept || obj.bo_phan || obj.bophan || obj.bo_phan_px || obj.xuong || obj.phan_xuong || obj.px || obj.phong_ban || '').trim();
-      const line = String(obj.line || obj.chuyen || obj.production_line || '').trim();
-      const team = String(obj.team || obj.to || obj.to_sx || obj.to_nhom || obj.nhom || obj.group || '').trim();
+      const department = fbCleanOrgVal(obj.department || obj.dept || obj.bo_phan || obj.bophan || obj.bo_phan_px || obj.xuong || obj.phan_xuong || obj.px || obj.phong_ban);
+      const line = fbCleanOrgVal(obj.line || obj.chuyen || obj.production_line);
+      const team = fbCleanOrgVal(obj.team || obj.to || obj.to_sx || obj.to_nhom || obj.nhom || obj.group);
 
       if (!msnv && !fullName) return null;
       if (!msnv && !(fullName && (department || team))) return null;
@@ -7038,9 +7413,9 @@
       return {
         msnv: $('fbMsnv').value.trim(),
         fullName: $('fbFullName').value.trim(),
-        department: $('fbDepartment').value.trim(),
-        line: $('fbLine').value.trim(),
-        team: $('fbTeam').value.trim()
+        department: fbCleanOrgVal($('fbDepartment').value),
+        line: fbCleanOrgVal($('fbLine').value),
+        team: fbCleanOrgVal($('fbTeam').value)
       };
     }
 
@@ -7062,7 +7437,8 @@
         el.innerHTML = '<span><i class="fa-solid fa-spinner fa-spin"></i> Đang tự động lấy thông tin cho MSNV <strong>' + fbEsc(emp && emp.msnv ? emp.msnv : '') + '</strong>...</span>';
       } else if (mode === 'filled') {
         const who = [emp && emp.fullName, emp && emp.msnv ? ('(' + emp.msnv + ')') : ''].filter(Boolean).join(' ');
-        const org = [emp && emp.department, emp && emp.line, emp && emp.team].filter(Boolean).join(' • ');
+        const org = [emp && emp.department, emp && emp.line, emp && emp.team]
+          .map(fbCleanOrgVal).filter(Boolean).join(' • ');
         el.style.background = '#eff6ff';
         el.style.borderColor = '#bfdbfe';
         el.style.color = '#1e3a8a';
@@ -7086,6 +7462,7 @@
     function fbClearNamedFields() {
       fbStopVoice();
       clearTimeout(fbState.msnvDebounceTimer);
+      fbState.msnvLookupSeq++;
       fbState.userClearedNamed = true;
       fbState.autoLookupDoneMsnv = '';
       $('fbMsnv').value = '';
@@ -7119,6 +7496,7 @@
       if (emp.msnv && missingCore && (force || fbState.autoLookupDoneMsnv !== emp.msnv.toUpperCase())) {
         fbUpdateAutoFillBanner(emp, 'loading');
         const found = await fbLookupEmployeeForForm({ silent: true, msnvOverride: emp.msnv, overwrite: true });
+        if (fbState.senderMode !== 'NAMED' || fbState.userClearedNamed) return;
         if (found) {
           fbUpdateAutoFillBanner(fbReadCurrentFormEmployee(), 'filled');
         } else {
@@ -7292,7 +7670,7 @@
           const code = event && event.error ? String(event.error) : '';
           let msg = '';
           if (code === 'not-allowed' || code === 'service-not-allowed') {
-            msg = 'Chưa được cấp quyền micro. Vui lòng bật quyền Micro cho trình duyệt (ưu tiên mở trên link Netlify).';
+            msg = 'Chưa được cấp quyền micro. Vui lòng bật quyền Micro cho trình duyệt (ưu tiên mở trên link Netlify / GitHub Pages).';
           } else if (code === 'audio-capture') {
             msg = 'Không tìm thấy micro trên thiết bị.';
           } else if (code === 'no-speech') {
@@ -7345,9 +7723,9 @@
     function fbNormalizeOrgRow(item) {
       if (!item || typeof item !== 'object') return { dept: '', line: '', team: '' };
       return {
-        dept: String(item.department || item.dept || item.bo_phan || item.xuong || '').trim(),
-        line: String(item.line || item.chuyen || '').trim(),
-        team: String(item.team || item.to || '').trim()
+        dept: fbCleanOrgVal(item.department || item.dept || item.bo_phan || item.xuong),
+        line: fbCleanOrgVal(item.line || item.chuyen),
+        team: fbCleanOrgVal(item.team || item.to)
       };
     }
 
@@ -7392,6 +7770,8 @@
 
     function fbSetSenderMode(mode) {
       fbStopVoice();
+      clearTimeout(fbState.msnvDebounceTimer);
+      fbState.msnvLookupSeq++;
       fbState.senderMode = mode === 'NAMED' ? 'NAMED' : 'ANONYMOUS';
       const isAnon = fbState.senderMode === 'ANONYMOUS';
 
@@ -7471,9 +7851,10 @@
           if (Array.isArray(res.data.categories) && res.data.categories.length) fbState.categories = res.data.categories;
           if (Array.isArray(res.data.statuses) && res.data.statuses.length) fbState.statuses = res.data.statuses;
           if (res.data.limits) {
-            fbState.limits.titleMax = res.data.limits.titleMax || 120;
-            fbState.limits.contentMin = res.data.limits.contentMin || 10;
-            fbState.limits.contentMax = res.data.limits.contentMax || 1500;
+            fbState.limits.titleMax = Number(res.data.limits.titleMax) || 120;
+            fbState.limits.contentMin = Number(res.data.limits.contentMin) || 10;
+            fbState.limits.contentMax = Number(res.data.limits.contentMax) || 1500;
+            if (res.data.limits.replyMax) fbState.limits.replyMax = Number(res.data.limits.replyMax) || 1000;
             $('fbTitle').setAttribute('maxlength', String(fbState.limits.titleMax));
           }
           fbRenderSelectOptions();
@@ -7496,11 +7877,14 @@
         return false;
       }
 
+      const seq = ++fbState.msnvLookupSeq;
       fbState.autoLookupDoneMsnv = msnv;
       const btn = $('fbLookupEmpBtn');
       btn.disabled = true;
       try {
         const res = await API.lookupEmployee(msnv);
+        
+        if (seq !== fbState.msnvLookupSeq || fbState.senderMode !== 'NAMED') return false;
         const norm = fbNormalizeEmployee((res && res.data) || res);
         if (!norm || !norm.fullName) {
           if (!silent) fbToast('Không tìm thấy thông tin MSNV này. Bạn có thể nhập hoặc nói trực tiếp Họ tên và Tổ.', 'info');
@@ -7512,7 +7896,9 @@
         if (!silent) fbToast('Đã tự điền thông tin cho MSNV ' + msnv + '.', 'success');
         return true;
       } catch (err) {
-        if (!silent) fbToast((err && err.message) || 'Không tra cứu được MSNV, bạn nhập hoặc nói trực tiếp nhé.', 'info');
+        if (seq === fbState.msnvLookupSeq && !silent) {
+          fbToast((err && err.message) || 'Không tra cứu được MSNV, bạn nhập hoặc nói trực tiếp nhé.', 'info');
+        }
         return false;
       } finally {
         btn.disabled = false;
@@ -7573,9 +7959,9 @@
       if (mode === 'NAMED') {
         const msnv = $('fbMsnv').value.trim();
         const fullName = $('fbFullName').value.trim();
-        const department = $('fbDepartment').value.trim();
-        const line = $('fbLine').value.trim();
-        const team = $('fbTeam').value.trim();
+        const department = fbCleanOrgVal($('fbDepartment').value);
+        const line = fbCleanOrgVal($('fbLine').value);
+        const team = fbCleanOrgVal($('fbTeam').value);
 
         if (fullName.length < 2) {
           $('fbNamedErr').textContent = 'Vui lòng nhập hoặc đọc Họ tên (ít nhất 2 ký tự).';
@@ -7633,10 +8019,8 @@
     }
 
     async function fbLookupByCode(codeInput) {
-      const code = String(codeInput !== undefined ? codeInput : $('fbLookupCode').value)
-        .trim()
-        .toUpperCase()
-        .replace(/\s+/g, '');
+      if (fbState.lookingUp) return;
+      const code = fbNormalizeTrackingCode(codeInput !== undefined ? codeInput : $('fbLookupCode').value);
       $('fbLookupCode').value = code;
       $('fbLookupErr').textContent = '';
 
@@ -7645,6 +8029,7 @@
         return;
       }
 
+      fbState.lookingUp = true;
       const btn = $('fbLookupBtn');
       btn.disabled = true;
       $('fbLookupResult').innerHTML = '<div class="fb-empty"><i class="fa-solid fa-spinner fa-spin"></i> Đang tra cứu...</div>';
@@ -7663,7 +8048,7 @@
             '</div>' +
             '<div class="fb-item-meta">' +
               fbEsc(item.categoryLabel) + ' • Gửi lúc ' + fbEsc(fbFormatDateTime(item.createdAt)) +
-              (item.isAnonymous ? '' : (' • ' + fbEsc(item.displaySender))) +
+              (item.isAnonymous ? '' : (item.displaySender ? (' • ' + fbEsc(item.displaySender)) : '')) +
             '</div>' +
             (item.title ? '<h4 class="fb-item-title">' + fbEsc(item.title) + '</h4>' : '') +
             '<p class="fb-item-content">' + fbEsc(item.content) + '</p>' +
@@ -7676,12 +8061,19 @@
       } catch (err) {
         $('fbLookupResult').innerHTML = '<div class="fb-empty" style="color:#b91c1c;">' + fbEsc((err && err.message) || 'Không tìm thấy góp ý.') + '</div>';
       } finally {
+        fbState.lookingUp = false;
         btn.disabled = false;
       }
     }
 
     async function fbLoadAdminList() {
-      if (!fbIsAdmin()) return;
+      if (fbState.loadingAdmin) return;
+      if (!fbIsAdmin()) {
+        fbHandleAdminDenied('Chỉ Quản trị viên (ADMIN) mới xem được mục Quản trị góp ý.');
+        return;
+      }
+
+      fbState.loadingAdmin = true;
       const btn = $('fbAdminFilterBtn');
       btn.disabled = true;
       $('fbAdminList').innerHTML = '<div class="fb-empty"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách góp ý...</div>';
@@ -7735,13 +8127,34 @@
           '</div>'
         ).join('');
       } catch (err) {
+        if (fbIsAuthError(err)) {
+          fbHandleAdminDenied(err && err.message);
+          return;
+        }
         $('fbAdminList').innerHTML = '<div class="fb-empty" style="color:#b91c1c;">' + fbEsc((err && err.message) || 'Không tải được danh sách góp ý.') + '</div>';
       } finally {
+        fbState.loadingAdmin = false;
         btn.disabled = false;
       }
     }
 
+    function fbSyncDetailStatusOptions(currentStatus) {
+      const select = $('fbDetailStatus');
+      if (!select) return;
+      const cur = String(currentStatus || 'NEW').trim().toUpperCase();
+      const allowed = ALLOWED_TRANSITIONS[cur] || ALLOWED_TRANSITIONS.NEW;
+      for (let i = 0; i < select.options.length; i++) {
+        const opt = select.options[i];
+        opt.disabled = allowed.indexOf(opt.value) === -1;
+      }
+      select.value = allowed.indexOf(cur) !== -1 ? cur : allowed[0];
+    }
+
     function fbOpenDetail(feedbackId) {
+      if (!fbIsAdmin()) {
+        fbHandleAdminDenied('Chỉ Quản trị viên (ADMIN) mới được xử lý góp ý.');
+        return;
+      }
       const item = fbState.adminItems.find(x => String(x.feedbackId) === String(feedbackId));
       if (!item) return;
       fbStopVoice();
@@ -7758,7 +8171,7 @@
         (item.title ? '<h4 class="fb-item-title">' + fbEsc(item.title) + '</h4>' : '') +
         '<p class="fb-item-content" style="margin-bottom:0;">' + fbEsc(item.content) + '</p>';
 
-      $('fbDetailStatus').value = item.status || 'NEW';
+      fbSyncDetailStatusOptions(item.status);
       $('fbAdminReply').value = item.adminReply || '';
       $('fbDetailErr').textContent = '';
       fbUpdateCounters();
@@ -7774,14 +8187,25 @@
 
     async function fbSaveReply() {
       if (fbState.savingReply || !fbState.activeAdminItem) return;
+      if (!fbIsAdmin()) {
+        fbHandleAdminDenied('Chỉ Quản trị viên (ADMIN) mới được lưu phản hồi.');
+        return;
+      }
+
       fbStopVoice();
+      const currentItem = fbState.activeAdminItem;
       const newStatus = $('fbDetailStatus').value;
       const replyText = $('fbAdminReply').value.trim();
+      const oldReply = String(currentItem.adminReply || '').trim();
       $('fbDetailErr').textContent = '';
 
       if (replyText.length > fbState.limits.replyMax) {
         $('fbDetailErr').textContent = 'Nội dung phản hồi tối đa ' + fbState.limits.replyMax + ' ký tự.';
         return;
+      }
+      if (oldReply && !replyText) {
+        const okClear = window.confirm('Bạn đang xóa nội dung phản hồi cũ. Tiếp tục lưu?');
+        if (!okClear) return;
       }
 
       fbState.savingReply = true;
@@ -7790,11 +8214,15 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
 
       try {
-        const res = await API.updateFeedbackStatus(fbState.activeAdminItem.feedbackId, newStatus, replyText);
+        const res = await API.updateFeedbackStatus(currentItem.feedbackId, newStatus, replyText);
         fbToast(res.message || 'Đã lưu phản hồi!', 'success');
         fbCloseDetail();
         await fbLoadAdminList();
       } catch (err) {
+        if (fbIsAuthError(err)) {
+          fbHandleAdminDenied(err && err.message);
+          return;
+        }
         $('fbDetailErr').textContent = (err && err.message) || 'Không thể lưu phản hồi.';
       } finally {
         fbState.savingReply = false;
@@ -7806,7 +8234,10 @@
     function fbSwitchTab(tabName) {
       fbStopVoice();
       let target = tabName;
-      if (target === 'admin' && !fbIsAdmin()) target = 'submit';
+      if (target === 'admin' && !fbIsAdmin()) {
+        fbClearAdminCache();
+        target = 'submit';
+      }
 
       document.querySelectorAll('#fbOverlay .fb-tab').forEach(btn => {
         btn.classList.toggle('fb-active', btn.getAttribute('data-fb-tab') === target);
@@ -7819,13 +8250,34 @@
       if (target === 'admin') fbLoadAdminList();
     }
 
+    function fbCopyFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function fbCopyLastCode() {
       const code = fbState.lastTrackingCode || $('fbSuccessCode').textContent.trim();
       if (!code) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code)
           .then(() => fbToast('Đã sao chép mã ' + code, 'success'))
-          .catch(() => fbToast('Bạn hãy giữ và chép mã: ' + code, 'info'));
+          .catch(() => {
+            if (fbCopyFallback(code)) fbToast('Đã sao chép mã ' + code, 'success');
+            else fbToast('Bạn hãy giữ và chép mã: ' + code, 'info');
+          });
+      } else if (fbCopyFallback(code)) {
+        fbToast('Đã sao chép mã ' + code, 'success');
       } else {
         fbToast('Mã tra cứu của bạn: ' + code, 'info');
       }
@@ -7868,7 +8320,7 @@
           ? AppState.orgList.map(fbNormalizeOrgRow) : [];
         const line = this.value;
         if (line) $('fbLine').value = line;
-        fbRefreshTeamOptions(list, $('fbOrgDeptSelect').value, line);
+        fbRefreshTeamOptions(list, $('fbOrgDeptSelect').value || $('fbDepartment').value.trim(), line);
       });
       $('fbOrgTeamSelect').addEventListener('change', function () {
         if (this.value) $('fbTeam').value = this.value;
@@ -7876,6 +8328,7 @@
 
       $('fbMsnv').addEventListener('input', function () {
         clearTimeout(fbState.msnvDebounceTimer);
+        if (fbState.senderMode !== 'NAMED') return;
         const val = this.value.trim().toUpperCase();
         if (val.length >= 6 && /^[A-Z0-9_-]{6,20}$/.test(val) && val !== fbState.autoLookupDoneMsnv) {
           fbState.msnvDebounceTimer = setTimeout(function () {
@@ -7884,6 +8337,7 @@
         }
       });
       $('fbMsnv').addEventListener('blur', function () {
+        if (fbState.senderMode !== 'NAMED') return;
         const val = this.value.trim().toUpperCase();
         if (val.length >= 4 && val !== fbState.autoLookupDoneMsnv) {
           fbLookupEmployeeForForm({ silent: true, overwrite: true });
@@ -7959,7 +8413,7 @@
           if (fbState.lastTrackingCode) fbLookupByCode(fbState.lastTrackingCode);
         } else if (action === 'lookup-code') fbLookupByCode();
         else if (action === 'clear-recent') {
-          localStorage.removeItem(RECENT_KEY);
+          try { localStorage.removeItem(RECENT_KEY); } catch (err) {}
           fbRenderRecentCodes();
           fbToast('Đã xóa lịch sử mã trên thiết bị này.', 'info');
         } else if (action === 'admin-filter') fbLoadAdminList();
@@ -7989,14 +8443,27 @@
         fbState.userClearedNamed = false;
         fbState.autoLookupDoneMsnv = '';
       },
+      resetAdminCache: function () {
+        fbClearAdminCache();
+      },
       open: function (defaultTab, empObj) {
         if (!fbInit()) return;
         if (empObj !== undefined) {
           fbState.manualWorker = empObj || null;
         }
         fbState.userClearedNamed = false;
+        $('fbNamedErr').textContent = '';
+        $('fbContentErr').textContent = '';
+        $('fbLookupErr').textContent = '';
+        $('fbDetailErr').textContent = '';
         fbPopulateOrgSelects();
-        $('fbAdminTabBtn').classList.toggle('fb-hidden', !fbIsAdmin());
+
+        if (!fbIsAdmin()) {
+          fbClearAdminCache();
+        } else {
+          $('fbAdminTabBtn').classList.remove('fb-hidden');
+        }
+
         $('fbSuccessCard').style.display = 'none';
         $('fbFormCard').style.display = 'block';
         $('fbOverlay').classList.add('fb-open');
@@ -8009,6 +8476,7 @@
       close: function () {
         fbStopVoice();
         clearTimeout(fbState.msnvDebounceTimer);
+        fbState.msnvLookupSeq++;
         fbCloseDetail();
         const el = $('fbOverlay');
         if (el) el.classList.remove('fb-open');
